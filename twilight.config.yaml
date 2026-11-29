@@ -235,13 +235,18 @@ profile:
     bio: "胭脂泪，相留醉，几时重"
     # 链接配置
     links:
-        - # 链接示例
-            # 名字
+        - # GitHub 主页
             name: "GitHub"
-            # 图标
             icon: "fa6-brands:github"
-            # 链接
             url: "https://github.com/dby-cc"
+        - # 哔哩哔哩空间
+            name: "哔哩哔哩"
+            icon: "fa6-brands:bilibili"
+            url: "https://space.bilibili.com/327349911"
+        - # 邮箱
+            name: "邮箱"
+            icon: "fa6-solid:envelope"
+            url: "mailto:2921570493@qq.com"
 
 # 公告配置
 announcement:

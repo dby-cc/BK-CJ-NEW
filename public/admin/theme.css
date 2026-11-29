@@ -1,0 +1,227 @@
+/* ============================================================
+   滨海站 · Decap CMS 后台主题
+   天青色 / 霞鹜文楷 / 圆角卡片 / 舒适留白
+   ============================================================ */
+
+@font-face {
+    font-family: "LXGW WenKai";
+    src: url("/fonts/LXGWWenKai-Medium.woff2") format("woff2");
+    font-display: swap;
+}
+
+:root {
+    --bh-primary: #0e7490;
+    --bh-primary-hover: #0891b2;
+    --bh-primary-soft: #e0f2f7;
+    --bh-bg: #f4f8fa;
+    --bh-card: #ffffff;
+    --bh-text: #27414b;
+    --bh-muted: #6b8791;
+    --bh-border: #dbe7ec;
+    --bh-radius: 12px;
+    --bh-shadow: 0 4px 18px rgba(14, 116, 144, 0.08);
+}
+
+/* 全局字体与背景 */
+html,
+body {
+    font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+    background: var(--bh-bg) !important;
+    color: var(--bh-text) !important;
+    font-size: 15px !important;
+}
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bh-primary) transparent;
+}
+
+/* 主色：把 Decap 默认蓝 #3a69c7 / #4863c6 全部替换成天青 */
+[class*="AppHeader"],
+[class*="Sidebar"],
+[class*="Button"],
+[class*="button"],
+[class*="NavLink"],
+[class*="Control"],
+[class*="Toolbar"] {
+    --cms-active: var(--bh-primary);
+}
+
+/* 顶部栏 */
+[class*="AppHeader"] {
+    background: linear-gradient(135deg, #0e7490 0%, #0891b2 100%) !important;
+    box-shadow: 0 2px 14px rgba(14, 116, 144, 0.25) !important;
+    color: #fff !important;
+}
+[class*="AppHeader"] a,
+[class*="AppHeaderNavLink"],
+[class*="AppHeaderButton"],
+[class*="AppHeaderSiteLink"],
+[class*="AppHeaderLogo"] {
+    color: #fff !important;
+    opacity: 0.92;
+}
+[class*="AppHeaderNavLink"]:hover,
+[class*="AppHeaderButton"]:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-radius: 8px;
+}
+[class*="AppHeaderQuickNewButton"] {
+    background: #fff !important;
+    color: var(--bh-primary) !important;
+    border-radius: 10px !important;
+    font-weight: 700;
+}
+[class*="AppHeaderQuickNewButton"] * {
+    color: var(--bh-primary) !important;
+}
+
+/* 侧边栏 */
+[class*="SidebarContainer"] {
+    background: var(--bh-card) !important;
+    border: 1px solid var(--bh-border) !important;
+    border-radius: var(--bh-radius) !important;
+    box-shadow: var(--bh-shadow) !important;
+    padding: 14px 8px !important;
+    margin: 12px 0 0 12px !important;
+}
+[class*="SidebarHeading"] {
+    color: var(--bh-primary) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px;
+    padding: 0 16px !important;
+}
+[class*="SidebarNavLink"] {
+    border-radius: 9px !important;
+    color: var(--bh-text) !important;
+    padding: 8px 16px !important;
+    transition: all 0.18s ease !important;
+}
+[class*="SidebarNavLink"]:hover {
+    background: var(--bh-primary-soft) !important;
+    color: var(--bh-primary) !important;
+}
+[class*="sidebarNavLinkActive"] {
+    background: var(--bh-primary) !important;
+    color: #fff !important;
+    border-left-color: #0a5f75 !important;
+}
+[class*="sidebarNavLinkActive"] * {
+    color: #fff !important;
+}
+
+/* 主体内容卡片 */
+[class*="CollectionContainer"],
+[class*="EditorContainer"],
+[class*="ControlPaneContainer"],
+[class*="PreviewPaneContainer"],
+[class*="PanelContainer"] {
+    background: var(--bh-card) !important;
+    border-radius: var(--bh-radius) !important;
+}
+[class*="AppMainContainer"] {
+    background: var(--bh-bg) !important;
+}
+
+/* 按钮：主色替换 */
+[class*="Button"]:not([class*="AppHeader"]),
+button {
+    border-radius: 9px !important;
+}
+[class*="CollectionTopNewButton"],
+[class*="PublishedToolbarButton"],
+[class*="ToolbarButton"] {
+    background: var(--bh-primary) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 9px !important;
+}
+[class*="CollectionTopNewButton"] *,
+[class*="PublishedToolbarButton"] * {
+    color: #fff !important;
+}
+[class*="CollectionTopNewButton"]:hover,
+[class*="PublishedToolbarButton"]:hover {
+    background: var(--bh-primary-hover) !important;
+}
+
+/* 输入框 / 表单 */
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="password"],
+input[type="number"],
+textarea,
+[class*="TextInput"] {
+    border-radius: 8px !important;
+    border: 1px solid var(--bh-border) !important;
+    font-family: inherit !important;
+}
+input:focus,
+textarea:focus {
+    border-color: var(--bh-primary) !important;
+    box-shadow: 0 0 0 3px var(--bh-primary-soft) !important;
+    outline: none !important;
+}
+
+/* 字段标签 */
+[class*="FieldLabel"],
+[class*="fieldLabel"] {
+    color: var(--bh-text) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px !important;
+}
+
+/* 链接与选中态 */
+a {
+    color: var(--bh-primary) !important;
+}
+
+/* 弹窗 */
+[class*="StyledModal"] {
+    border-radius: 16px !important;
+    box-shadow: 0 18px 50px rgba(14, 116, 144, 0.2) !important;
+}
+
+/* 列表项悬停 */
+[class*="CollectionEntry"],
+[class*="ListItem"] {
+    border-radius: 10px !important;
+    transition: background 0.18s ease !important;
+}
+[class*="CollectionEntry"]:hover,
+[class*="ListItem"]:hover {
+    background: var(--bh-primary-soft) !important;
+}
+
+/* 编辑器预览区字体 */
+[class*="Preview"] {
+    font-family: "LXGW WenKai", "PingFang SC", sans-serif !important;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--bh-primary);
+    border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* 响应式：移动端留白 */
+@media (max-width: 800px) {
+    [class*="SidebarContainer"] {
+        margin: 8px !important;
+        padding: 8px !important;
+    }
+    [class*="AppHeaderContent"],
+    [class*="AppMainContainer"] {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}

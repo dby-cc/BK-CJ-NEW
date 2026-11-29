@@ -30,10 +30,10 @@ const id = `profile-${side}`;
         <div class="font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">{profileConfig.name}</div>
         <div class="h-1 w-5 bg-(--primary) mx-auto rounded-full mb-2 transition"></div>
         <div class="text-center text-neutral-400 mb-2.5 transition">{profileConfig.bio}</div>
-        <div class="flex gap-2 justify-center mb-1">
+        <div class="flex gap-2.5 justify-center mb-1">
             {profileConfig.links.length > 1 && profileConfig.links.map(item =>
-                    <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90">
-                        <Icon name={item.icon} class="text-[1.5rem]"></Icon>
+                    <a rel="me" aria-label={item.name} title={item.name} href={item.url} target="_blank" class="social-btn btn-regular rounded-xl h-11 w-11 active:scale-95">
+                        <Icon name={item.icon} class="text-[1.4rem]"></Icon>
                     </a>
             )}
             {profileConfig.links.length == 1 && <a rel="me" aria-label={profileConfig.links[0].name} href={profileConfig.links[0].url} target="_blank"
@@ -45,68 +45,67 @@ const id = `profile-${side}`;
         <hr class="my-2 border-t border-dashed border-gray-300 dark:border-gray-700" />
         <div class="text-sm text-gray-500 mt-2 text-center site-visitor-stats">
             <Icon name="fa6-solid:eye" class="inline-block mr-1 text-gray-400 text-sm align-middle" />
-            访客 <span class="visitor-count font-bold text-(--primary)">--</span>
+            访客 <span id="busuanzi_value_site_uv" class="visitor-count font-bold text-(--primary)">--</span>
         </div>
     </div>
 </div>
 
-<script>
-    // 访客计数：优先使用不蒜子在线计数，失败时用本地计数兜底
-    const TRAFFIC_KEY = "binhai-traffic-v1";
-    const HITS_ID = "busuanzi_value_site_uv";
+<style>
+    .social-btn {
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
+    }
+    .social-btn:hover {
+        color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+</style>
 
-    const getFallback = () => {
-        const today = new Date().toISOString().slice(0, 10);
-        let data: { date: string; uv: number; marked: boolean } = { date: today, uv: 0, marked: false };
-        try {
-            data = { ...data, ...JSON.parse(localStorage.getItem(TRAFFIC_KEY) || "{}") };
-        } catch {}
-        if (data.date !== today) data = { date: today, uv: data.uv || 0, marked: false };
-        if (!data.marked) {
-            data.uv += 1;
-            data.marked = true;
-        }
-        try {
-            localStorage.setItem(TRAFFIC_KEY, JSON.stringify(data));
-        } catch {}
-        return data.uv;
-    };
+<script is:inline>
+    // 与旧站完全一致的访客计数：不蒜子标准元素 + 本地按天去重兜底
+    (() => {
+        const FALLBACK_KEY = "blog-blog-local-traffic";
+        const HITS_ID = "busuanzi_value_site_uv";
+        const CDN = "https://cdn.jsdelivr.net/npm/busuanzi@2.3.0/bsz.pure.mini.js";
 
-    const syncVisitorCount = () => {
-        const fallback = getFallback();
-        document.querySelectorAll<HTMLElement>(".visitor-count").forEach((el) => {
-            if (el.textContent === "--") el.textContent = String(fallback);
-        });
+        const setup = () => {
+            // 本地兜底：同一天只记一次新访客（旧站同款逻辑与 key）
+            const today = new Date().toISOString().slice(0, 10);
+            let local = { date: today, pagePv: 0, sitePv: 0, siteUv: 0, visitorMarked: false };
+            try { local = { ...local, ...JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}") }; } catch {}
+            if (local.date !== today) local = { date: today, pagePv: 0, sitePv: local.sitePv || 0, siteUv: local.siteUv || 0, visitorMarked: false };
+            local.pagePv += 1;
+            local.sitePv += 1;
+            if (!local.visitorMarked) { local.siteUv += 1; local.visitorMarked = true; }
+            try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(local)); } catch {}
 
-        if (!document.getElementById(HITS_ID)) {
-            const hits = document.createElement("span");
-            hits.id = HITS_ID;
-            hits.style.display = "none";
-            hits.textContent = "--";
-            document.body.appendChild(hits);
-        }
-        if (!document.querySelector("script[data-busuanzi-counter]")) {
-            const script = document.createElement("script");
-            script.src = "https://cdn.jsdelivr.net/npm/busuanzi@2.3.0/bsz.pure.mini.js";
-            script.async = true;
-            script.dataset.busuanziCounter = "true";
-            document.head.appendChild(script);
-        }
+            // 先写入本地兜底数字，避免长时间显示 --
+            document.querySelectorAll("#" + HITS_ID).forEach((el) => {
+                if (!/^\d+$/.test((el.textContent || "").trim())) el.textContent = String(local.siteUv);
+            });
 
-        let tries = 0;
-        const timer = window.setInterval(() => {
-            const value = document.getElementById(HITS_ID)?.textContent?.trim() || "";
-            if (/^\d+$/.test(value)) {
-                document.querySelectorAll<HTMLElement>(".visitor-count").forEach((el) => {
-                    el.textContent = value;
-                });
-                window.clearInterval(timer);
-            } else if (++tries > 16) {
-                window.clearInterval(timer);
+            // 加载不蒜子官方脚本（它会找到 #busuanzi_value_site_uv 并填入在线真实访客数）
+            if (!document.querySelector("script[data-traffic-counter]")) {
+                const s = document.createElement("script");
+                s.src = CDN;
+                s.async = true;
+                s.dataset.trafficCounter = "true";
+                document.head.appendChild(s);
             }
-        }, 500);
-    };
 
-    syncVisitorCount();
-    document.addEventListener("astro:page-load", syncVisitorCount);
+            // 兜底刷新：若页面切换后元素仍在但被重置，重新执行一次不蒜子脚本
+            document.addEventListener("astro:page-load", () => {
+                const el = document.getElementById(HITS_ID);
+                if (el && !/^\d+$/.test((el.textContent || "").trim())) {
+                    const s = document.createElement("script");
+                    s.src = CDN + "?t=" + Date.now();
+                    s.async = true;
+                    document.head.appendChild(s);
+                }
+            }, { once: true });
+        };
+
+        setup();
+        document.addEventListener("astro:page-load", setup);
+    })();
 </script>

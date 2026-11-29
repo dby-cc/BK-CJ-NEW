@@ -61,6 +61,8 @@ export default defineConfig({
         decapCmsOauth({
             configPath: "./.decap.yml", // Path to the Decap CMS configuration file
             decapCMSVersion: "3.9.0",
+            // 自定义加载器：先注入天青主题样式，再加载 Decap CMS 本体
+            decapCMSSrcUrl: "/admin/cms-loader.js",
             // 后台 OAuth 路由常驻；密钥在 Cloudflare Pages 环境变量配置后即生效。
             // 未配置密钥时登录页会安全降级并提示，不影响前台。
             enable: true,
