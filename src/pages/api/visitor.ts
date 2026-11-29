@@ -43,6 +43,40 @@ function cleanRegion(region: string): string {
     );
 }
 
+// Cloudflare 返回的英文名 → 中文（覆盖常见中国城市，未命中时保留原名）
+const CITY_ZH: Record<string, string> = {
+    Beijing: "北京", Shanghai: "上海", Tianjin: "天津", Chongqing: "重庆",
+    "Hong Kong": "中国香港", "Taipei": "中国台湾", Macao: "中国澳门",
+    Guangzhou: "广州", Shenzhen: "深圳", Dongguan: "东莞", Foshan: "佛山",
+    Hangzhou: "杭州", Ningbo: "宁波", Wenzhou: "温州", Nanjing: "南京",
+    Suzhou: "苏州", Wuxi: "无锡", Changzhou: "常州", Xuzhou: "徐州",
+    Chengdu: "成都", Wuhan: "武汉", Xi'an: "西安", Xian: "西安",
+    Zhengzhou: "郑州", Jinan: "济南", Qingdao: "青岛", Hefei: "合肥",
+    Changsha: "长沙", Kunming: "昆明", Guiyang: "贵阳", Nanning: "南宁",
+    Fuzhou: "福州", Xiamen: "厦门", Quanzhou: "泉州", Nanchang: "南昌",
+    Taiyuan: "太原", Shijiazhuang: "石家庄", Tangshan: "唐山",
+    Shenyang: "沈阳", Dalian: "大连", Harbin: "哈尔滨", Changchun: "长春",
+    Hohhot: "呼和浩特", Baotou: "包头", Lanzhou: "兰州", Xining: "西宁",
+    Yinchuan: "银川", Shizuishan: "石嘴山", Wuzhong: "吴忠", Guyuan: "固原",
+    Urumqi: "乌鲁木齐", Lhasa: "拉萨", Haikou: "海口", Sanya: "三亚",
+    Zhuhai: "珠海", Zhongshan: "中山", Huizhou: "惠州", Shantou: "汕头",
+    Yangzhou: "扬州", Zhenjiang: "镇江", Nantong: "南通", Yancheng: "盐城",
+    Jinhua: "金华", Jiaxing: "嘉兴", Shaoxing: "绍兴", Taizhou: "台州",
+    Luoyang: "洛阳", Kaifeng: "开封", Xiangyang: "襄阳", Yichang: "宜昌",
+    Mianyang: "绵阳", Deyang: "德阳", Zunyi: "遵义", Liuzhou: "柳州",
+    Guilin: "桂林", Zhangzhou: "漳州", Putian: "莆田", Jiujiang: "九江",
+    Handan: "邯郸", Baoding: "保定", Cangzhou: "沧州", Qinhuangdao: "秦皇岛",
+    Weifang: "潍坊", Yantai: "烟台", Zibo: "淄博", Linyi: "临沂",
+    "Anshan": "鞍山", Jilin: "吉林", Mudanjiang: "牡丹江", Daqing: "大庆",
+    "Tokyo": "东京", "Osaka": "大阪", "Seoul": "首尔", "Singapore": "新加坡",
+    "New York": "纽约", "Los Angeles": "洛杉矶", "London": "伦敦", "Paris": "巴黎",
+};
+
+function toChineseCity(city: string): string {
+    if (/[\u4e00-\u9fa5]/.test(city)) return city;
+    return CITY_ZH[city] || city;
+}
+
 export const GET: APIRoute = async ({ request }) => {
     let city = "";
     let region = "";
@@ -97,41 +131,8 @@ export const GET: APIRoute = async ({ request }) => {
         return json({ error: "无法获取访客位置" }, 502, 60);
     }
 
-    // 3) Cloudflare 的城市名多为英文，尝试用 ipwho.is 中文包补全（失败不影响主流程）
-    if (city && !/[\u4e00-\u9fa5]/.test(city)) {
-        try {
-            const clientIp =
-                request.headers.get("CF-Connecting-IP") ||
-                request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
-                "";
-            if (clientIp) {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 3000);
-                try {
-                    const res = await fetch(
-                        `https://ipwho.is/${encodeURIComponent(clientIp)}?lang=zh-CN`,
-                        { signal: controller.signal },
-                    );
-                    if (res.ok) {
-                        const geo = (await res.json()) as GeoData;
-                        if (geo.success !== false && geo.city && /[\u4e00-\u9fa5]/.test(geo.city)) {
-                            city = geo.city;
-                            if (geo.region && /[\u4e00-\u9fa5]/.test(geo.region)) {
-                                region = cleanRegion(geo.region);
-                            }
-                        }
-                    }
-                } finally {
-                    clearTimeout(timer);
-                }
-            }
-        } catch {
-            // 保留 Cloudflare 的英文城市名
-        }
-    }
-
     const location = {
-        city: city.replace(/市$/, "") || "远方",
+        city: toChineseCity(city.replace(/市$/, "")) || "远方",
         region,
     };
 
