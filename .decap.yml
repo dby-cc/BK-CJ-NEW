@@ -51,10 +51,7 @@ collections:
               label: "路径"
               widget: hidden
               index_file: "_index"
-      nested:
-          depth: 10
-          summary: "{{dirname}}"
-          subfolders: false
+      # 不开启 nested：文章扁平展示，侧栏不再多出一层 rss 子文件夹
       media_folder: ""
       public_folder: ""
       fields:
@@ -182,100 +179,6 @@ collections:
           - { name: "imgurl", label: "头像地址", widget: "string", hint: "填写图片直链" }
           - { name: "desc", label: "网站描述", widget: "text" }
           - { name: "tags", label: "标签", widget: "list", required: false, default: [] }
-
-    # --------------------------------------------------------
-    # 6. 项目
-    # --------------------------------------------------------
-    - name: "projects"
-      label: "项目"
-      label_singular: "项目"
-      icon: "code"
-      folder: "src/content/projects"
-      create: true
-      path: "{{slug}}/{{slug}}"
-      slug: "{{slug}}"
-      summary: "{{title}} · {{category}}"
-      sortable_fields: ["title", "startDate", "category"]
-      format: "json"
-      media_folder: ""
-      public_folder: ""
-      fields:
-          - { name: "title", label: "标题", widget: "string" }
-          - { name: "image", label: "图片", widget: "image", required: false }
-          - { name: "description", label: "描述", widget: "text" }
-          - { name: "category", label: "分类", widget: "select", options: [{ label: "资源库", value: "library" }, { label: "AI", value: "ai" }, { label: "软件", value: "software" }, { label: "网站", value: "website" }, { label: "游戏", value: "game" }] }
-          - { name: "status", label: "状态", widget: "select", options: [{ label: "已完成", value: "completed" }, { label: "进行中", value: "in-progress" }, { label: "计划中", value: "planned" }] }
-          - { name: "techStack", label: "技术栈", widget: "list", default: [] }
-          - { name: "liveDemo", label: "在线演示", widget: "string", required: false }
-          - { name: "sourceCode", label: "源代码", widget: "string", required: false }
-          - { name: "startDate", label: "开始日期", widget: "datetime" }
-          - { name: "endDate", label: "结束日期", widget: "datetime", required: false }
-          - { name: "featured", label: "精选", widget: "boolean", required: false, default: false }
-          - { name: "tags", label: "标签", widget: "list", required: false, default: [] }
-
-    # --------------------------------------------------------
-    # 7. 技能
-    # --------------------------------------------------------
-    - name: "skills"
-      label: "技能"
-      label_singular: "技能"
-      icon: "psychology"
-      folder: "src/content/skills"
-      create: true
-      slug: "{{slug}}"
-      summary: "{{name}} · {{category}}"
-      sortable_fields: ["name", "category", "level"]
-      format: "json"
-      fields:
-          - { name: "name", label: "名称", widget: "string" }
-          - { name: "icon", label: "图标", widget: "string", hint: "填写图标名称，如 logos:javascript" }
-          - { name: "description", label: "描述", widget: "text" }
-          - { name: "category", label: "分类", widget: "select", options: [{ label: "AI", value: "ai" }, { label: "后端", value: "backend" }, { label: "客户端", value: "client" }, { label: "前端", value: "frontend" }, { label: "数据库", value: "database" }, { label: "引擎", value: "engines" }, { label: "工具", value: "tools" }, { label: "其他", value: "others" }] }
-          - { name: "level", label: "等级", widget: "select", options: [{ label: "入门", value: "beginner" }, { label: "中级", value: "intermediate" }, { label: "高级", value: "advanced" }, { label: "专家", value: "expert" }] }
-          - name: "experience"
-            label: "经验"
-            widget: "object"
-            fields:
-                - { name: "years", label: "年", widget: "number", value_type: "int", min: 0 }
-                - { name: "months", label: "月", widget: "number", value_type: "int", min: 0, max: 11 }
-          - { name: "projects", label: "相关项目", widget: "list", required: false, default: [] }
-          - { name: "certifications", label: "相关认证", widget: "list", required: false, default: [] }
-          - { name: "color", label: "主题颜色", widget: "string", required: false }
-
-    # --------------------------------------------------------
-    # 8. 时间线
-    # --------------------------------------------------------
-    - name: "timeline"
-      label: "时间线"
-      label_singular: "事件"
-      icon: "timeline"
-      folder: "src/content/timeline"
-      create: true
-      slug: "{{slug}}"
-      summary: "{{title}} · {{startDate}}"
-      sortable_fields: ["title", "startDate", "type"]
-      format: "json"
-      fields:
-          - { name: "title", label: "标题", widget: "string" }
-          - { name: "description", label: "描述", widget: "text" }
-          - { name: "type", label: "类型", widget: "select", options: [{ label: "教育", value: "education" }, { label: "工作", value: "work" }, { label: "项目", value: "project" }, { label: "成就", value: "achievement" }] }
-          - { name: "startDate", label: "开始日期", widget: "datetime" }
-          - { name: "endDate", label: "结束日期", widget: "datetime", required: false }
-          - { name: "location", label: "地点", widget: "string", required: false }
-          - { name: "organization", label: "组织/机构", widget: "string", required: false }
-          - { name: "position", label: "职位", widget: "string", required: false }
-          - { name: "skills", label: "相关技能", widget: "list", required: false, default: [] }
-          - { name: "achievements", label: "相关成就", widget: "list", required: false, default: [] }
-          - name: "links"
-            label: "相关链接"
-            widget: "list"
-            required: false
-            fields:
-                - { name: "name", label: "名称", widget: "string" }
-                - { name: "url", label: "链接地址", widget: "string" }
-                - { name: "type", label: "类型", widget: "select", options: [{ label: "证书", value: "certificate" }, { label: "项目", value: "project" }, { label: "其他", value: "other" }] }
-          - { name: "icon", label: "图标", widget: "string", required: false }
-          - { name: "color", label: "主题颜色", widget: "string", required: false }
 
     # --------------------------------------------------------
     # 9. 单页内容：关于

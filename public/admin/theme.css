@@ -1,6 +1,6 @@
 /* ============================================================
-   滨海站 · 内容管理后台  —— 天青液态玻璃主题 (v2 重建版)
-   设计语言： translucent glass / 天青 / 柔光 / 霞鹜文楷 / 大圆角
+   滨海站 · 内容管理后台 —— 天青液态玻璃主题 (v3 · 基于真实 emotion 标签)
+   选择器用的是 Decap CMS 3.9 编译产物里验证过的 css-xxx-LabelName
    ============================================================ */
 
 @font-face {
@@ -10,34 +10,23 @@
 }
 
 :root {
-    /* 天青色阶 */
-    --bh-c900: #083344;
     --bh-c800: #0e7490;
     --bh-c700: #0e88a6;
     --bh-c600: #0891b2;
     --bh-c500: #06b6d4;
     --bh-c400: #22d3ee;
-    --bh-c200: #a5f3fc;
     --bh-c100: #cffafe;
-    --bh-c50: #ecfeff;
-
-    /* 语义变量 */
-    --bh-primary: var(--bh-c700);
-    --bh-primary-hover: var(--bh-c600);
-    --bh-primary-soft: rgba(8, 145, 178, 0.10);
     --bh-ink: #1c3b47;
     --bh-muted: #6b8791;
-    --bh-line: rgba(14, 116, 144, 0.14);
-    --bh-glass: rgba(255, 255, 255, 0.72);
-    --bh-glass-strong: rgba(255, 255, 255, 0.88);
-    --bh-radius: 16px;
-    --bh-radius-sm: 11px;
-    --bh-shadow: 0 8px 30px rgba(8, 90, 115, 0.10);
-    --bh-shadow-lg: 0 18px 50px rgba(8, 90, 115, 0.18);
-    --bh-blur: blur(18px) saturate(150%);
+    --bh-line: rgba(14, 116, 144, 0.16);
+    --bh-glass: rgba(255, 255, 255, 0.74);
+    --bh-glass-strong: rgba(255, 255, 255, 0.9);
+    --bh-blur: blur(20px) saturate(160%);
+    --bh-shadow: 0 8px 30px rgba(8, 90, 115, 0.12);
+    --bh-shadow-lg: 0 18px 50px rgba(8, 90, 115, 0.22);
 }
 
-/* ---------- 全局：流动液态玻璃背景 ---------- */
+/* ---------- 全局玻璃背景 ---------- */
 html,
 body {
     font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif !important;
@@ -45,14 +34,12 @@ body {
     font-size: 15px !important;
     background-color: #eaf6f9 !important;
     background-image:
-        radial-gradient(1100px 620px at 8% -8%, rgba(34, 211, 238, 0.28), transparent 60%),
-        radial-gradient(900px 620px at 100% 0%, rgba(8, 145, 178, 0.22), transparent 58%),
-        radial-gradient(800px 700px at 85% 100%, rgba(165, 243, 252, 0.42), transparent 60%),
+        radial-gradient(1100px 620px at 8% -8%, rgba(34, 211, 238, 0.3), transparent 60%),
+        radial-gradient(900px 620px at 100% 0%, rgba(8, 145, 178, 0.24), transparent 58%),
+        radial-gradient(800px 700px at 85% 100%, rgba(165, 243, 252, 0.45), transparent 60%),
         linear-gradient(150deg, #f2fbfd 0%, #e3f4f8 48%, #dff0f5 100%) !important;
     background-attachment: fixed !important;
 }
-
-/* 柔光漂浮斑点，营造玻璃后的流动感 */
 body::before {
     content: "";
     position: fixed;
@@ -60,19 +47,16 @@ body::before {
     pointer-events: none;
     z-index: 0;
     background-image:
-        radial-gradient(360px 360px at 20% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
-        radial-gradient(420px 420px at 78% 62%, rgba(165, 243, 252, 0.45), transparent 70%);
+        radial-gradient(360px 360px at 20% 30%, rgba(255, 255, 255, 0.5), transparent 70%),
+        radial-gradient(420px 420px at 78% 62%, rgba(165, 243, 252, 0.4), transparent 70%);
     animation: bh-float 18s ease-in-out infinite alternate;
 }
 @keyframes bh-float {
     0% { transform: translate3d(0, 0, 0) scale(1); }
     100% { transform: translate3d(-24px, 22px, 0) scale(1.06); }
 }
-
-/* Decap 的最外层容器需透明，才能透出背景 */
-[class*="App"],
-[class*="app"] {
-    background-color: transparent !important;
+[class*="AppMainContainer"] {
+    background: transparent !important;
 }
 
 /* 滚动条 */
@@ -88,11 +72,11 @@ body::before {
 
 /* ---------- 顶栏 ---------- */
 [class*="AppHeader"] {
-    background: linear-gradient(100deg, rgba(14, 116, 144, 0.94), rgba(6, 182, 212, 0.90)) !important;
+    background: linear-gradient(100deg, rgba(14, 116, 144, 0.92), rgba(6, 182, 212, 0.86)) !important;
     backdrop-filter: var(--bh-blur) !important;
     -webkit-backdrop-filter: var(--bh-blur) !important;
     box-shadow: 0 6px 24px rgba(8, 90, 115, 0.28) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;
     color: #fff !important;
 }
 [class*="AppHeader"] a,
@@ -101,17 +85,16 @@ body::before {
 [class*="AppHeaderSiteLink"],
 [class*="AppHeaderLogo"] {
     color: #fff !important;
-    opacity: 0.94;
-    transition: all 0.18s ease !important;
+    opacity: 0.95;
 }
 [class*="AppHeaderNavLink"]:hover,
 [class*="AppHeaderButton"]:hover {
-    opacity: 1 !important;
     background: rgba(255, 255, 255, 0.16) !important;
     border-radius: 10px !important;
+    opacity: 1 !important;
 }
-[class*="AppHeaderNavLinkActive"] {
-    background: rgba(255, 255, 255, 0.20) !important;
+[class*="header-link-active"] {
+    background: rgba(255, 255, 255, 0.22) !important;
     border-radius: 10px !important;
 }
 [class*="AppHeaderQuickNewButton"] {
@@ -123,176 +106,175 @@ body::before {
 }
 [class*="AppHeaderQuickNewButton"] * { color: var(--bh-c800) !important; }
 
-/* ---------- 侧边栏 ---------- */
+/* ---------- 侧栏 ---------- */
 [class*="SidebarContainer"] {
     background: var(--bh-glass) !important;
     backdrop-filter: var(--bh-blur) !important;
     -webkit-backdrop-filter: var(--bh-blur) !important;
-    border: 1px solid rgba(255, 255, 255, 0.65) !important;
-    border-radius: var(--bh-radius) !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    border-radius: 18px !important;
     box-shadow: var(--bh-shadow) !important;
-    padding: 16px 10px !important;
-    margin: 14px 0 0 14px !important;
+    padding-top: 12px !important;
 }
 [class*="SidebarHeading"] {
     color: var(--bh-c800) !important;
-    font-size: 13px !important;
     font-weight: 700 !important;
+    font-size: 13px !important;
     letter-spacing: 1px !important;
-    text-transform: uppercase !important;
-    padding: 0 16px 8px !important;
-    opacity: 0.85;
 }
 [class*="SidebarNavLink"] {
     border-radius: 11px !important;
+    border-left: 2px solid transparent !important;
     color: var(--bh-ink) !important;
-    padding: 10px 16px !important;
-    margin: 2px 4px !important;
     font-weight: 500 !important;
+    padding: 9px 16px !important;
+    margin: 2px 8px !important;
     transition: all 0.18s ease !important;
 }
 [class*="SidebarNavLink"]:hover {
-    background: var(--bh-primary-soft) !important;
+    background: rgba(8, 145, 178, 0.1) !important;
     color: var(--bh-c800) !important;
-    transform: translateX(2px);
 }
-[class*="sidebarNavLinkActive"] {
+/* active 的真实类名是 sidebar-active（Decap 动态注入） */
+.sidebar-active,
+[class*="sidebar-active"] {
     background: linear-gradient(100deg, var(--bh-c700), var(--bh-c500)) !important;
     color: #fff !important;
-    border-left-color: transparent !important;
-    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.30) !important;
+    border-left-color: #0a5f75 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.32) !important;
 }
-[class*="sidebarNavLinkActive"] * { color: #fff !important; }
+.sidebar-active *,
+[class*="sidebar-active"] * { color: #fff !important; }
 
-/* ---------- 主内容卡片（玻璃面板） ---------- */
+/* ---------- 内容面板玻璃化 ---------- */
+[class*="CollectionMain"],
 [class*="CollectionContainer"],
-[class*="EditorContainer"],
 [class*="ControlPaneContainer"],
+[class*="EditorContainer"],
 [class*="PreviewPaneContainer"],
-[class*="PanelContainer"],
-[class*="SettingsPane"] {
+[class*="SettingsPaneContainer"],
+[class*="PanelContainer"] {
     background: var(--bh-glass) !important;
     backdrop-filter: var(--bh-blur) !important;
     -webkit-backdrop-filter: var(--bh-blur) !important;
-    border: 1px solid rgba(255, 255, 255, 0.6) !important;
-    border-radius: var(--bh-radius) !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    border-radius: 18px !important;
     box-shadow: var(--bh-shadow) !important;
 }
-[class*="AppMainContainer"] {
-    background: transparent !important;
+[class*="CollectionTopContainer"] {
+    border-bottom: 1px solid var(--bh-line) !important;
+    padding-bottom: 12px !important;
 }
+[class*="CollectionTopHeading"] {
+    color: var(--bh-c800) !important;
+    font-weight: 700 !important;
+}
+[class*="CollectionLabel"] { color: var(--bh-c800) !important; }
 
-/* ---------- 按钮 ---------- */
-[class*="Button"]:not([class*="AppHeader"]),
-button {
-    border-radius: var(--bh-radius-sm) !important;
+/* ---------- 文章卡片 / 列表项 ---------- */
+[class*="ListCard"],
+[class*="GridCard"],
+[class*="ListItem"] {
+    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 14px rgba(8, 90, 115, 0.07) !important;
     transition: all 0.18s ease !important;
 }
+[class*="ListCard"]:hover,
+[class*="GridCard"]:hover,
+[class*="ListItem"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 22px rgba(8, 145, 178, 0.16) !important;
+    border-color: var(--bh-c100) !important;
+}
+[class*="CardTitle"],
+[class*="CardHeading"],
+[class*="ListCardTitle"] { color: var(--bh-ink) !important; font-weight: 700 !important; }
+[class*="CardText"],
+[class*="CardDateContainer"] { color: var(--bh-muted) !important; }
+
+/* ---------- 按钮 ---------- */
+[class*="Button"],
+[class*="PublishButton"],
+[class*="SaveButton"],
 [class*="CollectionTopNewButton"],
 [class*="PublishedToolbarButton"],
 [class*="ToolbarButton"] {
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    transition: all 0.18s ease !important;
+}
+[class*="CollectionTopNewButton"],
+[class*="PublishButton"],
+[class*="PublishedToolbarButton"] {
     background: linear-gradient(100deg, var(--bh-c700), var(--bh-c500)) !important;
     color: #fff !important;
     border: none !important;
-    border-radius: 11px !important;
-    font-weight: 700 !important;
-    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.22) !important;
+    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.24) !important;
 }
 [class*="CollectionTopNewButton"] *,
+[class*="PublishButton"] *,
 [class*="PublishedToolbarButton"] * { color: #fff !important; }
 [class*="CollectionTopNewButton"]:hover,
-[class*="PublishedToolbarButton"]:hover {
+[class*="PublishButton"]:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 18px rgba(8, 145, 178, 0.34) !important;
+    box-shadow: 0 6px 18px rgba(8, 145, 178, 0.36) !important;
 }
 
-/* ---------- 输入框 / 表单 ---------- */
-input[type="text"],
-input[type="email"],
-input[type="url"],
-input[type="password"],
-input[type="number"],
-textarea,
-[class*="TextInput"],
-[class*="Select"] select {
+/* ---------- 搜索框 ---------- */
+[class*="SearchContainer"],
+[class*="SearchInput"] {
+    background: rgba(255, 255, 255, 0.86) !important;
+    border: 1px solid var(--bh-line) !important;
+    border-radius: 11px !important;
+}
+
+/* ---------- 表单 ---------- */
+input[type="text"], input[type="email"], input[type="url"],
+input[type="password"], input[type="number"], textarea,
+[class*="InputContainer"] input, [class*="AuthInput"] {
     border-radius: 10px !important;
     border: 1px solid var(--bh-line) !important;
-    background: rgba(255, 255, 255, 0.85) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
     font-family: inherit !important;
     color: var(--bh-ink) !important;
-    transition: all 0.18s ease !important;
 }
-input:focus,
-textarea:focus,
-[class*="TextInput"]:focus-within {
+input:focus, textarea:focus {
     border-color: var(--bh-c500) !important;
-    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18) !important;
+    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16) !important;
     outline: none !important;
 }
 [class*="FieldLabel"],
-[class*="fieldLabel"] {
+[class*="SettingsFieldLabel"] {
     color: var(--bh-c800) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.3px !important;
 }
 
-/* ---------- 列表项 ---------- */
-[class*="CollectionEntry"],
-[class*="ListItem"] {
-    border-radius: 12px !important;
-    transition: all 0.18s ease !important;
-    border: 1px solid transparent !important;
-}
-[class*="CollectionEntry"]:hover,
-[class*="ListItem"]:hover {
-    background: var(--bh-primary-soft) !important;
-    border-color: var(--bh-line) !important;
-    transform: translateX(3px);
-}
-
-/* ---------- 链接 ---------- */
+/* ---------- 链接 / 弹窗 ---------- */
 a { color: var(--bh-c700) !important; }
-
-/* ---------- 弹窗（毛玻璃） ---------- */
-[class*="StyledModal"],
-[class*="Modal"] {
+[class*="StyledModal"] {
     border-radius: 20px !important;
     background: var(--bh-glass-strong) !important;
     backdrop-filter: var(--bh-blur) !important;
     -webkit-backdrop-filter: var(--bh-blur) !important;
-    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
     box-shadow: var(--bh-shadow-lg) !important;
+}
+
+/* ---------- 登录页 ---------- */
+[class*="StyledAuthenticationPage"] { background: transparent !important; }
+[class*="LoginButton"] {
+    background: linear-gradient(100deg, var(--bh-c700), var(--bh-c500)) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.3) !important;
 }
 
 /* ---------- 编辑器预览 ---------- */
 [class*="Preview"] { font-family: "LXGW WenKai", "PingFang SC", sans-serif !important; }
 
-/* ---------- 登录页：品牌化 ---------- */
-[class*="LoginPage"],
-[class*="login"] {
-    background: transparent !important;
-}
-/* 登录卡片玻璃化 */
-[class*="NetlifyAuthenticator"],
-[class*="GitHubAuthenticator"],
-[class*="Authenticator"] {
-    background: var(--bh-glass-strong) !important;
-    backdrop-filter: var(--bh-blur) !important;
-    -webkit-backdrop-filter: var(--bh-blur) !important;
-    border: 1px solid rgba(255, 255, 255, 0.75) !important;
-    border-radius: 22px !important;
-    box-shadow: var(--bh-shadow-lg) !important;
-    padding: 36px !important;
-}
-
-/* ---------- 响应式 ---------- */
-@media (max-width: 800px) {
-    [class*="SidebarContainer"] { margin: 8px !important; padding: 8px !important; }
-    [class*="AppHeaderContent"],
-    [class*="AppMainContainer"] { margin-left: 0 !important; margin-right: 0 !important; }
-}
-
-/* 尊重减少动态效果偏好 */
 @media (prefers-reduced-motion: reduce) {
     body::before { animation: none !important; }
     * { transition-duration: 0.01ms !important; }
