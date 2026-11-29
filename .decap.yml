@@ -81,11 +81,11 @@ collections:
             - # 正文
                 { name: "body", label: "正文", widget: "markdown" }
 
-    - # 日记
+    - # 资源
         # 集合名称
         name: "diary"
         # 后台显示标签
-        label: "日记"
+        label: "资源"
         # 内容存储目录
         folder: "src/content/diary"
         # 条目路径配置
@@ -101,11 +101,11 @@ collections:
         public_folder: "" # 留空表示使用相对路径
         # 字段列表
         fields:
-            - # 日记标题
+            - # 资源标题
                 { name: "title", label: "标题", widget: "string" }
-            - # 日记内容
+            - # 资源内容
                 { name: "content", label: "内容", widget: "text" }
-            - # 日记日期
+            - # 资源日期
                 { name: "date", label: "日期", widget: "datetime" }
             - # 图片列表
                 name: "images"
