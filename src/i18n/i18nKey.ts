@@ -4,7 +4,9 @@ enum I18nKey {
 
     // 导航
     home = "home",
+    homeSubtitle = "homeSubtitle",
     archive = "archive",
+    archiveSubtitle = "archiveSubtitle",
     about = "about",
     search = "search",
 
@@ -188,6 +190,7 @@ enum I18nKey {
 
     // 友链页面
     friends = "friends",
+    friendsSubtitle = "friendsSubtitle",
 
     // RSS页面
     rss = "rss",

@@ -8,7 +8,9 @@ export const en: Translation = {
 
     // Navigations
     [Key.home]: "Home",
+    [Key.homeSubtitle]: "Binhai Station - a simple, clean and beautiful corner.",
     [Key.archive]: "Archive",
+    [Key.archiveSubtitle]: "A chronological list of all published posts.",
     [Key.about]: "About",
     [Key.search]: "Search",
 
@@ -191,6 +193,7 @@ export const en: Translation = {
 
     // Friends Page
     [Key.friends]: "Friends",
+    [Key.friendsSubtitle]: "A curated list of friend sites.",
 
     // RSS Page
     [Key.rss]: "RSS Feed",

@@ -8,7 +8,9 @@ export const zh_hans: Translation = {
 
     // 导航
     [Key.home]: "主页",
+    [Key.homeSubtitle]: "滨海站 · 一个简单、干净又好看的角落",
     [Key.archive]: "归档",
+    [Key.archiveSubtitle]: "按时间排列的全部文章",
     [Key.about]: "关于",
     [Key.search]: "搜索",
 
@@ -191,6 +193,7 @@ export const zh_hans: Translation = {
 
     // 友链页面
     [Key.friends]: "友链",
+    [Key.friendsSubtitle]: "精心挑选的朋友站点",
 
     // RSS页面
     [Key.rss]: "RSS 订阅",

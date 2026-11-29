@@ -8,7 +8,9 @@ export const ja: Translation = {
 
     // ナビゲーション
     [Key.home]: "ホーム",
+    [Key.homeSubtitle]: "滨海站 · シンプルで美しいコーナー",
     [Key.archive]: "アーカイブ",
+    [Key.archiveSubtitle]: "すべての記事を時系列順に",
     [Key.about]: "について",
     [Key.search]: "検索",
 
@@ -191,6 +193,7 @@ export const ja: Translation = {
 
     // 友達ページ
     [Key.friends]: "友達",
+    [Key.friendsSubtitle]: "厳選された友達のサイト",
 
     // RSSページ
     [Key.rss]: "RSSフィード",

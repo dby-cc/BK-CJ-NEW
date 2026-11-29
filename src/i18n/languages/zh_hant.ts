@@ -8,7 +8,9 @@ export const zh_hant: Translation = {
 
     // 導航
     [Key.home]: "首頁",
+    [Key.homeSubtitle]: "濱海站 · 一個簡單、乾淨又好看的角落",
     [Key.archive]: "歸檔",
+    [Key.archiveSubtitle]: "按時間排列的全部文章",
     [Key.about]: "關於",
     [Key.search]: "搜尋",
 
@@ -191,6 +193,7 @@ export const zh_hant: Translation = {
 
     // 友鏈頁面
     [Key.friends]: "友鏈",
+    [Key.friendsSubtitle]: "精心挑選的朋友站台",
 
     // RSS頁面
     [Key.rss]: "RSS 訂閱",

@@ -8,10 +8,10 @@ site:
     subtitle: "休息室"
     # 语言配置（简体中文）
     lang: "zh_hans"
-    # 翻译配置
+    # 翻译配置（站点本身为简体中文，关闭机器翻译以避免中英/简繁错乱）
     translate:
         # 启用翻译功能
-        enable: true
+        enable: false
         # 翻译服务
         service: "client.edge"
         # 显示语言选择下拉框
