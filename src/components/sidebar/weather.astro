@@ -56,7 +56,7 @@ const { class: className, style } = Astro.props;
             tick();
             window.setInterval(tick, 1000);
 
-            fetch("/api/visitor", { credentials: "same-origin" })
+            fetch("/api/visitor", { credentials: "same-origin", cache: "no-store" })
                 .then((r) => r.json())
                 .then((d: WeatherData) => {
                     const set = (s: string, v: unknown) => { const el = q(s); if (el) el.textContent = v == null ? "--" : String(v); };
