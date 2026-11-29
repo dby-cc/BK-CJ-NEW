@@ -125,10 +125,6 @@
     transition: none !important;
     backdrop-filter: none !important;
     }
-    & #translate-panel {
-    transition: none !important;
-    backdrop-filter: none !important;
-    }
     & #search-panel {
     transition: none !important;
     backdrop-filter: none !important;

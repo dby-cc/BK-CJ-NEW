@@ -8,28 +8,6 @@ site:
     subtitle: "休息室"
     # 语言配置（简体中文）
     lang: "zh_hans"
-    # 翻译配置（站点本身为简体中文，关闭机器翻译以避免中英/简繁错乱）
-    translate:
-        # 启用翻译功能
-        enable: false
-        # 翻译服务
-        service: "client.edge"
-        # 显示语言选择下拉框
-        showSelectTag: false
-        # 自动检测用户语言
-        autoDiscriminate: true
-        # 翻译时忽略的 CSS 类名
-        ignoreClasses:
-            - "ignore"
-            - "banner-title"
-            - "banner-subtitle"
-            - "hitokoto"
-        # 翻译时忽略的 HTML 标签
-        ignoreTags:
-            - "script"
-            - "style"
-            - "code"
-            - "pre"
     # 时区配置
     timeZone: 8
     # 字体配置

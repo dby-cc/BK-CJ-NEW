@@ -132,10 +132,10 @@ export class WidgetManager {
             .filter(c => this.shouldShowComponent(c, currentPath));
 
         if (side === "left") {
-            // Left sidebar includes Right components on Tablet (merged)
-            return [...leftComponents, ...rightComponents];
+            // 左栏只渲染配置在左栏的组件，避免与右栏重复（例如天气卡片同时出现在两侧）
+            return leftComponents;
         }
-        
+
         if (side === "right") {
             // Right sidebar only shows Right components (Desktop only)
             return rightComponents;

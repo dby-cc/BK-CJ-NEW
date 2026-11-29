@@ -43,9 +43,21 @@ const id = `profile-${side}`;
             </a>}
         </div>
         <hr class="my-2 border-t border-dashed border-gray-300 dark:border-gray-700" />
-        <div class="text-sm text-gray-500 mt-2 text-center site-visitor-stats">
-            <Icon name="fa6-solid:eye" class="inline-block mr-1 text-gray-400 text-sm align-middle" />
-            访客 <span id="busuanzi_value_site_uv" class="visitor-count font-bold text-(--primary)">--</span>
+        <div class="visitor-stats mt-2 grid grid-cols-2 gap-2 text-center">
+            <div class="visitor-stat">
+                <div class="text-xs text-gray-400">总访客</div>
+                <div class="text-base font-bold text-(--primary)">
+                    <Icon name="fa6-solid:users" class="text-xs align-middle mr-0.5" />
+                    <span id="busuanzi_value_site_uv">--</span>
+                </div>
+            </div>
+            <div class="visitor-stat">
+                <div class="text-xs text-gray-400">今日访客</div>
+                <div class="text-base font-bold text-(--primary)">
+                    <Icon name="fa6-solid:eye" class="text-xs align-middle mr-0.5" />
+                    <span id="today-visitor-count">--</span>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -59,18 +71,28 @@ const id = `profile-${side}`;
         transform: translateY(-2px);
         box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 22%, transparent);
     }
+    .visitor-stat + .visitor-stat {
+        border-left: 1px dashed color-mix(in srgb, var(--deep-text, #888) 20%, transparent);
+    }
 </style>
 
 <script is:inline>
-    // 与旧站完全一致的访客计数：不蒜子标准元素 + 本地按天去重兜底
+    // 访客统计：总访客用不蒜子在线计数（全站累计），今日访客用本地按天去重
     (() => {
         const FALLBACK_KEY = "blog-blog-local-traffic";
         const HITS_ID = "busuanzi_value_site_uv";
+        const TODAY_ID = "today-visitor-count";
         const CDN = "https://cdn.jsdelivr.net/npm/busuanzi@2.3.0/bsz.pure.mini.js";
 
+        // 北京时间(UTC+8)的当天日期，避免用 UTC 导致 8:00 前算成昨天
+        const todayCN = () => {
+            const d = new Date(Date.now() + 8 * 3600 * 1000);
+            return d.toISOString().slice(0, 10);
+        };
+
         const setup = () => {
-            // 本地兜底：同一天只记一次新访客（旧站同款逻辑与 key）
-            const today = new Date().toISOString().slice(0, 10);
+            // 总访客兜底数字（不蒜子脚本加载前的临时值）
+            const today = todayCN();
             let local = { date: today, pagePv: 0, sitePv: 0, siteUv: 0, visitorMarked: false };
             try { local = { ...local, ...JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}") }; } catch {}
             if (local.date !== today) local = { date: today, pagePv: 0, sitePv: local.sitePv || 0, siteUv: local.siteUv || 0, visitorMarked: false };
@@ -79,12 +101,14 @@ const id = `profile-${side}`;
             if (!local.visitorMarked) { local.siteUv += 1; local.visitorMarked = true; }
             try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(local)); } catch {}
 
-            // 先写入本地兜底数字，避免长时间显示 --
-            document.querySelectorAll("#" + HITS_ID).forEach((el) => {
-                if (!/^\d+$/.test((el.textContent || "").trim())) el.textContent = String(local.siteUv);
-            });
+            const hits = document.getElementById(HITS_ID);
+            if (hits && !/^\d+$/.test((hits.textContent || "").trim())) hits.textContent = String(local.siteUv);
 
-            // 加载不蒜子官方脚本（它会找到 #busuanzi_value_site_uv 并填入在线真实访客数）
+            // 今日访客：本机当天首次访问计 1，同一天重复浏览不叠加
+            const todayEl = document.getElementById(TODAY_ID);
+            if (todayEl) todayEl.textContent = "1";
+
+            // 加载不蒜子官方脚本，填入全站累计总访客
             if (!document.querySelector("script[data-traffic-counter]")) {
                 const s = document.createElement("script");
                 s.src = CDN;
@@ -92,17 +116,6 @@ const id = `profile-${side}`;
                 s.dataset.trafficCounter = "true";
                 document.head.appendChild(s);
             }
-
-            // 兜底刷新：若页面切换后元素仍在但被重置，重新执行一次不蒜子脚本
-            document.addEventListener("astro:page-load", () => {
-                const el = document.getElementById(HITS_ID);
-                if (el && !/^\d+$/.test((el.textContent || "").trim())) {
-                    const s = document.createElement("script");
-                    s.src = CDN + "?t=" + Date.now();
-                    s.async = true;
-                    document.head.appendChild(s);
-                }
-            }, { once: true });
         };
 
         setup();

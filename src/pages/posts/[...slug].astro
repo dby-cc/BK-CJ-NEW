@@ -9,7 +9,7 @@ import { siteConfig, profileConfig, postConfig } from "@/config";
 import { getSortedPosts } from "@utils/post";
 import { formatDateToYYYYMMDD } from "@utils/date";
 import { getFileDirFromPath, getPostUrl, getPostUrlBySlug, removeFileExtension} from "@utils/url";
-import { SUPPORTED_LANGUAGES, langToTranslateMap } from "@i18n/language";
+import { SUPPORTED_LANGUAGES } from "@i18n/language";
 import { i18n, getTranslation } from "@i18n/translation";
 import I18nKey from "@i18n/i18nKey";
 import License from "@components/post/license.astro";
@@ -81,11 +81,10 @@ const lastModifiedKeys = [
 
 const lastModifiedTranslations = {};
 for (const lang of SUPPORTED_LANGUAGES) {
-    const translateCode = langToTranslateMap[lang];
-    lastModifiedTranslations[translateCode] = {};
+    lastModifiedTranslations[lang] = {};
     const translation = getTranslation(lang);
     for (const key of lastModifiedKeys) {
-        lastModifiedTranslations[translateCode][key] = translation[key];
+        lastModifiedTranslations[lang][key] = translation[key];
     }
 }
 
@@ -249,7 +248,7 @@ const jsonLd = {
                 class="ignore"
                 data-last-modified={lastModified}
                 data-translations={JSON.stringify(lastModifiedTranslations)}
-                data-default-lang={langToTranslateMap[siteConfig.lang]}
+                data-default-lang={siteConfig.lang}
                 style="display: none;"
             ></div>
 
@@ -273,11 +272,8 @@ const jsonLd = {
                         // 获取当前语言翻译数据
                         const translations = JSON.parse(lastModifiedElement.dataset.translations);
                         const defaultLang = lastModifiedElement.dataset.defaultLang;
-                        // translate.js 在 localStorage 中使用 'selected-language' 存储目标语言
-                        const currentLang = localStorage.getItem('selected-language') || defaultLang;
-                        
-                        // 获取对应的翻译文本
-                        const langTranslations = translations[currentLang] || translations[defaultLang] || Object.values(translations)[0];
+                        // 使用站点配置的语言（不再依赖机器翻译插件）
+                        const langTranslations = translations[defaultLang] || Object.values(translations)[0];
 
                         const prefix = langTranslations.lastModifiedPrefix;
                         const yearKey = langTranslations.year;

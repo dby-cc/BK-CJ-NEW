@@ -140,28 +140,6 @@ export const SUPPORTED_LANGUAGES = Object.keys(LANGUAGE_CONFIG) as Array<
 >;
 
 /**
- * 配置文件语言代码到翻译服务语言代码的映射
- * 自动从 LANGUAGE_CONFIG 生成
- */
-export const langToTranslateMap: Record<string, string> = Object.fromEntries(
-    Object.entries(LANGUAGE_CONFIG).map(([lang, config]) => [
-        lang,
-        config.translateCode,
-    ]),
-);
-
-/**
- * 翻译服务语言代码到配置文件语言代码的映射
- * 自动从 LANGUAGE_CONFIG 生成
- */
-export const translateToLangMap: Record<string, string> = Object.fromEntries(
-    Object.entries(LANGUAGE_CONFIG).map(([lang, config]) => [
-        config.translateCode,
-        lang,
-    ]),
-);
-
-/**
  * 语言代码到 locale 的映射
  * 自动从 LANGUAGE_CONFIG 生成
  */
@@ -183,16 +161,4 @@ export const localTranslations: Partial<Record<SupportedLanguage, Translation>> 
  */
 export function hasLocalTranslation(lang: SupportedLanguage): boolean {
     return lang in localTranslations;
-}
-
-/**
- * 获取所有支持翻译的语言列表（用于 Translator）
- */
-export function getSupportedTranslateLanguages() {
-    return Object.entries(LANGUAGE_CONFIG).map(([code, config]) => ({
-        code: config.translateCode,
-        name: config.displayName,
-        icon: config.icon,
-        langCode: code,
-    }));
 }

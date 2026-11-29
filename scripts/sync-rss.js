@@ -24,13 +24,12 @@ const ROOT = path.resolve(__dirname, "..");
 // ---------------------------------------------------------------------------
 const SOURCES = [
     { id: "zhihu", name: "知乎日报", url: "https://plink.anyfeeder.com/zhihu/daily", home: "https://daily.zhihu.com" },
-    { id: "sspai", name: "少数派 Matrix", url: "https://plink.anyfeeder.com/ssapi/matrix", home: "https://sspai.com/matrix" },
+    { id: "sspai", name: "少数派", url: "https://plink.anyfeeder.com/ssapi/matrix", home: "https://sspai.com/matrix" },
     { id: "woshipm", name: "人人都是产品经理", url: "https://plink.anyfeeder.com/woshipm/popular", home: "https://www.woshipm.com" },
 ];
 const POSTS_DIR = path.join(ROOT, "src", "content", "posts", "rss");
 const COVER_DIR = path.join(ROOT, "public", "assets", "images", "rss");
 const COVER_PUBLIC = "/assets/images/rss";
-const CATEGORY = "外部精选";
 const STATE_FILE = path.join(ROOT, "scripts", ".sync-rss-state.json");
 const UA = "Mozilla/5.0 (compatible; TwilightRssSync/1.0)";
 const MAX_BODY_IMAGES = 15; // 单篇正文最多本地化图片数，避免个别源图片过多
@@ -303,7 +302,7 @@ function saveState(state) {
 function buildMarkdown(item, coverPath, body) {
     const date = toDateStr(item.pubDate);
     const summary = item.summary || "暂无摘要，请点击下方链接阅读原文。";
-    const tags = [...new Set([item.source.name, "RSS 精选"])].map((t) => `"${escapeYaml(t)}"`).join(", ");
+    const tags = [item.source.name].map((t) => `"${escapeYaml(t)}"`).join(", ");
     const frontmatter = [
         "---",
         `title: "${escapeYaml(item.title)}"`,
@@ -312,7 +311,7 @@ function buildMarkdown(item, coverPath, body) {
         `description: "${escapeYaml(summary.slice(0, 160))}"`,
         `cover: "${coverPath}"`,
         `tags: [${tags}]`,
-        `category: "${CATEGORY}"`,
+        `category: "${escapeYaml(item.source.name)}"`,
         'lang: "zh-CN"',
         `author: "${escapeYaml(item.author)}"`,
         `sourceLink: "${escapeYaml(item.link)}"`,
