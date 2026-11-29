@@ -149,20 +149,25 @@ const { class: className, style } = Astro.props;
 </script>
 
 <style>
-    .weather-card { color: var(--deep-text); }
+    /* 自定明暗双色：--deep-text 在深色模式下不变（深灰配深底发虚），这里明确定义 */
+    .weather-card {
+        --wt-text: oklch(0.28 0.02 var(--hue));
+        color: var(--wt-text);
+    }
+    :global(:root.dark) .weather-card { --wt-text: oklch(0.93 0.01 var(--hue)); }
     .weather-main { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.2rem; }
     .weather-icon { color: var(--primary); font-size: 1.8rem; line-height: 1; }
-    .weather-temp { font-size: 2.1rem; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+    .weather-temp { font-size: 2.1rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: var(--wt-text); }
     .weather-temp::after { content: "°"; font-size: 1.3rem; vertical-align: top; }
-    .weather-clock { margin-left: auto; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--deep-text) 82%, transparent); }
-    .weather-place { margin-top: 0.5rem; color: color-mix(in srgb, var(--deep-text) 60%, transparent); font-size: 0.78rem; font-weight: 600; }
-    .weather-range { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; color: color-mix(in srgb, var(--deep-text) 58%, transparent); font-size: 0.76rem; }
-    .weather-range b { color: var(--deep-text); font-weight: 700; }
-    .weather-range i { width: 1px; height: 0.75rem; background: color-mix(in srgb, var(--deep-text) 16%, transparent); }
-    .weather-details { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.3rem; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed color-mix(in srgb, var(--deep-text) 14%, transparent); }
-    .weather-details span { display: inline-flex; align-items: center; gap: 0.22rem; color: color-mix(in srgb, var(--deep-text) 58%, transparent); font-size: 0.7rem; }
+    .weather-clock { margin-left: auto; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--wt-text); }
+    .weather-place { margin-top: 0.5rem; color: var(--wt-text); font-size: 0.8rem; font-weight: 700; }
+    .weather-range { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; color: var(--wt-text); font-size: 0.78rem; }
+    .weather-range b { color: var(--wt-text); font-weight: 800; }
+    .weather-range i { width: 1px; height: 0.75rem; background: color-mix(in srgb, var(--wt-text) 35%, transparent); }
+    .weather-details { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.3rem; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed color-mix(in srgb, var(--wt-text) 30%, transparent); }
+    .weather-details span { display: inline-flex; align-items: center; gap: 0.22rem; color: var(--wt-text); font-size: 0.74rem; }
     .weather-details :global(svg) { width: 0.82rem; height: 0.82rem; color: var(--primary); flex: 0 0 auto; }
-    .weather-details b { color: var(--deep-text); font-weight: 700; }
+    .weather-details b { color: var(--wt-text); font-weight: 800; }
     .weather-welcome { display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.85rem; padding: 0.55rem 0.4rem; border-radius: 0.7rem; background: color-mix(in srgb, var(--primary) 9%, transparent); color: var(--primary); font-size: 0.76rem; font-weight: 700; text-align: center; }
     .weather-welcome :global(svg) { width: 0.9rem; height: 0.9rem; flex: 0 0 auto; }
 </style>
