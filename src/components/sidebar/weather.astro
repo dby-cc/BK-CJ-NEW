@@ -36,18 +36,38 @@ const { class: className, style } = Astro.props;
 </WidgetLayout>
 
 <script>
-    type WeatherData = {
-        city?: string; region?: string; weatherCode?: number; isDay?: boolean;
-        temperature?: number; apparent?: number; max?: number; min?: number;
-        humidity?: number; windSpeed?: number; windDirection?: string;
-        precipitationProbability?: number; uvIndex?: number; error?: string;
+    // uapis.cn：免费免 key，浏览器直连按访客真实 IP 定位，精确到区县级
+    // 配额 visitor-quota 1500/31天、ip-daily 2000/天，故本地缓存 30 分钟省额度
+    type UapisWeather = {
+        province?: string; city?: string; district?: string; adcode?: string;
+        weather?: string; weather_icon?: string | number;
+        temperature?: number; feels_like?: number;
+        temp_max?: number; temp_min?: number; humidity?: number;
+        wind_direction?: string; wind_power?: string; precipitation?: number;
+        uv?: number; aqi?: number; aqi_category?: string;
+        forecast?: { pop?: number; uv_index?: number; sunrise?: string; sunset?: string }[];
     };
+    const API_URL = "https://uapis.cn/api/v1/misc/weather?extended=true&forecast=true";
+    const CACHE_KEY = "tw-weather-cache-v1";
+    const CACHE_TTL = 30 * 60 * 1000;
+
+    // 天气代码 → 图标（uapis 用 100 晴 / 101 多云 / 104 阴 / 3xx 雨 / 4xx 雪 / 5xx 雾霾）
+    function weatherIcon(code: number, isDay: boolean): string {
+        if (code === 100) return isDay ? "☀" : "☾";
+        if (code >= 101 && code <= 103) return isDay ? "⛅" : "☁";
+        if (code === 104) return "☁";
+        if (code >= 300 && code <= 399) return "☂";
+        if (code >= 400 && code <= 499) return "❄";
+        if (code >= 500) return "≋";
+        return "☁";
+    }
 
     function initWeather() {
         document.querySelectorAll<HTMLElement>(".weather-card").forEach((card) => {
             if (card.dataset.ready === "true") return;
             card.dataset.ready = "true";
             const q = (s: string) => card.querySelector<HTMLElement>(s);
+            const set = (s: string, v: unknown) => { const el = q(s); if (el) el.textContent = v == null ? "--" : String(v); };
 
             const tick = () => {
                 const el = q("[data-weather-clock]");
@@ -56,52 +76,72 @@ const { class: className, style } = Astro.props;
             tick();
             window.setInterval(tick, 1000);
 
-            fetch("/api/visitor", { credentials: "same-origin", cache: "no-store" })
-                .then((r) => r.json())
-                .then((d: WeatherData) => {
-                    const set = (s: string, v: unknown) => { const el = q(s); if (el) el.textContent = v == null ? "--" : String(v); };
-                    // 有位置就先展示位置（即使天气服务暂时不可用）
-                    if (d.city) {
-                        const place = `${d.region ? d.region + "·" : ""}${d.city}`;
-                        set("[data-weather-place]", place);
-                        set("[data-weather-welcome]", `欢迎来自 ${place} 的朋友访问`);
-                    } else {
-                        throw new Error(d.error || "无位置数据");
-                    }
-                    if (d.error || d.temperature == null) return; // 天气暂不可用，保留位置信息
-                    const code = d.weatherCode ?? 0;
-                    const icon = q("[data-weather-icon]");
-                    if (icon) icon.textContent = d.isDay === false ? "☾" : code === 0 ? "☀" : code >= 51 && code <= 82 ? "☂" : code >= 95 ? "⚡" : "☁";
-                    set("[data-weather-temp]", d.temperature);
-                    set("[data-weather-max]", d.max);
-                    set("[data-weather-min]", d.min);
-                    set("[data-weather-feel]", d.apparent);
-                    set("[data-weather-humidity]", d.humidity);
-                    set("[data-weather-wind]", d.windSpeed);
-                    set("[data-weather-winddir]", d.windDirection);
-                    set("[data-weather-rain]", d.precipitationProbability);
-                    set("[data-weather-uv]", d.uvIndex);
-                    const place = `${d.region ? d.region + "·" : ""}${d.city || "远方"}`;
-                    set("[data-weather-place]", place);
-                    set("[data-weather-welcome]", `欢迎来自 ${place} 的朋友访问`);
+            function render(d: UapisWeather) {
+                if (!d.city) throw new Error("无位置数据");
+                // 精简省份后缀：宁夏回族自治区 → 宁夏；内蒙古自治区 → 内蒙古
+                const province = (d.province || "").replace(/(回族|壮族|维吾尔)?自治区$|省$|市$/g, "");
+                const district = (d.district || "").replace(/(区|县|市)$/, "");
+                const place = [province, d.city, district].filter(Boolean)
+                    .map((p, i) => i === 0 && province === d.city ? p : p.replace(/市$/, ""))
+                    .filter((v, i, a) => a.indexOf(v) === i)
+                    .join(" · ");
+                set("[data-weather-place]", place);
+                set("[data-weather-welcome]", `欢迎来自 ${place} 的朋友访问`);
+                if (d.temperature == null) return;
+
+                const hour = new Date().getHours();
+                const isDay = hour >= 6 && hour < 19;
+                const icon = q("[data-weather-icon]");
+                if (icon) icon.textContent = weatherIcon(Number(d.weather_icon ?? 100), isDay);
+                set("[data-weather-temp]", Math.round(d.temperature));
+                set("[data-weather-max]", d.temp_max != null ? Math.round(d.temp_max) : "--");
+                set("[data-weather-min]", d.temp_min != null ? Math.round(d.temp_min) : "--");
+                set("[data-weather-feel]", d.feels_like != null ? Math.round(d.feels_like) : "--");
+                set("[data-weather-humidity]", d.humidity);
+                set("[data-weather-winddir]", d.wind_direction || "");
+                set("[data-weather-wind]", d.wind_power || "");
+                set("[data-weather-rain]", d.forecast?.[0]?.pop ?? "--");
+                set("[data-weather-uv]", d.uv ?? "--");
+            }
+
+            function fallback() {
+                const icon = q("[data-weather-icon]");
+                if (icon) icon.textContent = "☁";
+                set("[data-weather-place]", "天气暂不可用");
+                set("[data-weather-welcome]", "欢迎路过这里的朋友");
+            }
+
+            // 先读本地缓存（30 分钟内不重复请求，省配额）
+            let cached: { t: number; d: UapisWeather } | null = null;
+            try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { /* ignore */ }
+            if (cached && Date.now() - cached.t < CACHE_TTL && cached.d?.city) {
+                try { render(cached.d); return; } catch { /* 缓存失效，重新拉取 */ }
+            }
+
+            fetch(API_URL, { cache: "no-store" })
+                .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+                .then((d: UapisWeather) => {
+                    render(d);
+                    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d })); } catch { /* ignore */ }
                 })
                 .catch(() => {
-                    // 本地静态预览无后端 API 时，展示占位数据，避免整片 "--"
-                    const icon = q("[data-weather-icon]");
-                    if (icon) icon.textContent = "☁";
-                    set("[data-weather-temp]", "--");
-                    set("[data-weather-max]", "--");
-                    set("[data-weather-min]", "--");
-                    set("[data-weather-feel]", "--");
-                    set("[data-weather-humidity]", "--");
-                    set("[data-weather-wind]", "--");
-                    set("[data-weather-winddir]", "");
-                    set("[data-weather-rain]", "--");
-                    set("[data-weather-uv]", "--");
-                    setText("[data-weather-place]", "本地预览 · 部署后显示实时天气");
-                    setText("[data-weather-welcome]", "欢迎路过这里的朋友");
+                    // uapis 失败时降级到自建后端（若部署了 Cloudflare Worker）
+                    fetch("/api/visitor", { cache: "no-store" })
+                        .then((r) => r.json())
+                        .then((o: any) => {
+                            if (o.city) {
+                                render({
+                                    province: o.region, city: o.city,
+                                    temperature: o.temperature, feels_like: o.apparent,
+                                    temp_max: o.max, temp_min: o.min, humidity: o.humidity,
+                                    wind_direction: o.windDirection, wind_power: o.windSpeed != null ? `${o.windSpeed}km/h` : "",
+                                    uv: o.uvIndex, forecast: [{ pop: o.precipitationProbability }],
+                                    weather_icon: "100",
+                                });
+                            } else fallback();
+                        })
+                        .catch(fallback);
                 });
-            function setText(s: string, v: string) { const el = q(s); if (el) el.textContent = v; }
         });
     }
     initWeather();
