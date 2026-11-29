@@ -265,6 +265,11 @@ a { color: var(--bh-c700) !important; }
 
 /* ---------- 登录页 ---------- */
 [class*="StyledAuthenticationPage"] { background: transparent !important; }
+/* 把 Decap 品牌粉改成天青，消除与主题的冲突 */
+[class*="DecapLogoIcon"] svg,
+[class*="DecapLogoIcon"] path { fill: var(--bh-c600) !important; }
+[class*="IconWrapper"] + * { color: var(--bh-c800) !important; }
+[class*="LibraryTitle"] { color: var(--bh-c800) !important; }
 [class*="LoginButton"] {
     background: linear-gradient(100deg, var(--bh-c700), var(--bh-c500)) !important;
     color: #fff !important;

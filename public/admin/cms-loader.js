@@ -3,7 +3,7 @@
     // 注入主题样式表（带版本号，绕过 CDN 缓存，确保后台立即用上新主题）
     var link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/admin/theme.css?v=v3-glass";
+    link.href = "/admin/theme.css?v=v3-glass2";
     document.head.appendChild(link);
 
     // 加载真正的 Decap CMS
