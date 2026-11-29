@@ -2,14 +2,8 @@
 import { Icon } from "astro-icon/components";
 
 import { profileConfig } from "@/config";
-import { getAnalyticsConfig } from "@utils/analytics";
 import { url } from "@utils/url";
-import { i18n } from "@i18n/translation";
-import I18nKey from "@i18n/i18nKey";
 import ImageWrapper from "@/components/common/imageWrapper.astro";
-
-
-const { enabled: analyticsEnabled, platform, baseUrl, apiKey, websiteId } = getAnalyticsConfig();
 
 interface Props {
     class?: string;
@@ -48,31 +42,71 @@ const id = `profile-${side}`;
                 {profileConfig.links[0].name}
             </a>}
         </div>
-        {analyticsEnabled && (
-            <hr class="my-2 border-t border-dashed border-gray-300 dark:border-gray-700" />
-            <div class="text-sm text-gray-500 mt-2 text-center site-stats-container"
-                 data-analytics-base-url={baseUrl}
-                 data-analytics-api-key={apiKey}
-                 data-analytics-website-id={websiteId}
-                 data-i18n-views={i18n(I18nKey.pageViews)}
-                 data-i18n-visitors={i18n(I18nKey.visitors)}
-                 data-i18n-error={i18n(I18nKey.statsError)}
-            >
-                <Icon name="fa6-solid:eye" class="inline-block mr-1 text-gray-400 text-sm align-middle" />
-                <span class="site-stats-display">{i18n(I18nKey.statsLoading)}</span>
-            </div>
-        )}
+        <hr class="my-2 border-t border-dashed border-gray-300 dark:border-gray-700" />
+        <div class="text-sm text-gray-500 mt-2 text-center site-visitor-stats">
+            <Icon name="fa6-solid:eye" class="inline-block mr-1 text-gray-400 text-sm align-middle" />
+            访客 <span class="visitor-count font-bold text-(--primary)">--</span>
+        </div>
     </div>
 </div>
 
-{analyticsEnabled && (
-    <script>
-        import { initAnalyticsStats } from "@utils/analytics";
-        import "@/plugins/umami-share";
+<script>
+    // 访客计数：优先使用不蒜子在线计数，失败时用本地计数兜底
+    const TRAFFIC_KEY = "binhai-traffic-v1";
+    const HITS_ID = "busuanzi_value_site_uv";
 
-        initAnalyticsStats(".site-stats-container", ".site-stats-display", "umami", false);
-        document.addEventListener('astro:page-load', () => {
-            initAnalyticsStats(".site-stats-container", ".site-stats-display", "umami", false);
+    const getFallback = () => {
+        const today = new Date().toISOString().slice(0, 10);
+        let data: { date: string; uv: number; marked: boolean } = { date: today, uv: 0, marked: false };
+        try {
+            data = { ...data, ...JSON.parse(localStorage.getItem(TRAFFIC_KEY) || "{}") };
+        } catch {}
+        if (data.date !== today) data = { date: today, uv: data.uv || 0, marked: false };
+        if (!data.marked) {
+            data.uv += 1;
+            data.marked = true;
+        }
+        try {
+            localStorage.setItem(TRAFFIC_KEY, JSON.stringify(data));
+        } catch {}
+        return data.uv;
+    };
+
+    const syncVisitorCount = () => {
+        const fallback = getFallback();
+        document.querySelectorAll<HTMLElement>(".visitor-count").forEach((el) => {
+            if (el.textContent === "--") el.textContent = String(fallback);
         });
-    </script>
-)}
+
+        if (!document.getElementById(HITS_ID)) {
+            const hits = document.createElement("span");
+            hits.id = HITS_ID;
+            hits.style.display = "none";
+            hits.textContent = "--";
+            document.body.appendChild(hits);
+        }
+        if (!document.querySelector("script[data-busuanzi-counter]")) {
+            const script = document.createElement("script");
+            script.src = "https://cdn.jsdelivr.net/npm/busuanzi@2.3.0/bsz.pure.mini.js";
+            script.async = true;
+            script.dataset.busuanziCounter = "true";
+            document.head.appendChild(script);
+        }
+
+        let tries = 0;
+        const timer = window.setInterval(() => {
+            const value = document.getElementById(HITS_ID)?.textContent?.trim() || "";
+            if (/^\d+$/.test(value)) {
+                document.querySelectorAll<HTMLElement>(".visitor-count").forEach((el) => {
+                    el.textContent = value;
+                });
+                window.clearInterval(timer);
+            } else if (++tries > 16) {
+                window.clearInterval(timer);
+            }
+        }, 500);
+    };
+
+    syncVisitorCount();
+    document.addEventListener("astro:page-load", syncVisitorCount);
+</script>

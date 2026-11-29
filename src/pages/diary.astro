@@ -3,6 +3,7 @@ import { LinkPresets } from "@constants/link-presets";
 import { LinkPreset } from "@/types/config";
 import { siteConfig } from "@/config";
 import { sortedMoments } from "@/utils/diary";
+import { cloudLinks } from "@/utils/cloud";
 import { i18n } from "@i18n/translation";
 import I18nKey from "@i18n/i18nKey";
 import GridLayout from "@layouts/grid.astro";
@@ -34,6 +35,15 @@ function formatTime(dateString: string): string {
     const days = Math.floor(diffInMinutes / 1440);
     return `${days}${i18n(I18nKey.diaryDaysAgo)}`;
 }
+
+const platformNames: Record<string, string> = {
+    baidu: "百度网盘",
+    aliyun: "阿里网盘",
+    quark: "夸克网盘",
+    tianyi: "天翼云盘",
+    "123": "123云盘",
+    other: "其他",
+};
 ---
 
 <GridLayout title={pageTitle} description={pageDescription}>
@@ -56,6 +66,33 @@ function formatTime(dateString: string): string {
                         </div>
                     </div>
                 </div>
+                <!-- 云盘链接 -->
+                <section class="cloud-section mb-8">
+                    <div class="cloud-heading flex items-center gap-2 mb-3">
+                        <span class="w-1 h-4 rounded bg-(--primary)"></span>
+                        <h2 class="text-base md:text-lg font-bold text-90">云盘</h2>
+                        <span class="text-xs text-75">{cloudLinks.length} 个链接</span>
+                    </div>
+                    {cloudLinks.length > 0 ? (
+                        <div class="cloud-grid grid gap-3 md:grid-cols-2">
+                            {cloudLinks.map((link) => (
+                                <a href={link.url} target="_blank" rel="noopener noreferrer"
+                                   class="cloud-card flex flex-col gap-1 rounded-xl p-4 border border-(--line-divider) hover:border-(--primary) transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <strong class="text-sm md:text-base text-90">{link.title}</strong>
+                                        <span class="text-[0.7rem] px-2 py-0.5 rounded-full bg-(--primary)/10 text-(--primary) whitespace-nowrap">
+                                            {platformNames[link.platform] || "其他"}
+                                        </span>
+                                    </div>
+                                    {link.description && <p class="text-xs text-75 leading-relaxed">{link.description}</p>}
+                                    {link.code && <p class="text-xs text-75">提取码：<code class="text-(--primary)">{link.code}</code></p>}
+                                </a>
+                            ))}
+                        </div>
+                    ) : (
+                        <p class="text-sm text-75">还没有云盘链接，去后台「云盘」里添加吧。</p>
+                    )}
+                </section>
                 <!-- 短文列表 -->
                 <div class="moments-timeline">
                     <div class="timeline-list space-y-4">
@@ -142,6 +179,14 @@ function formatTime(dateString: string): string {
 
     .stat-label {
         color: rgba(255, 255, 255, 0.8);
+    }
+
+    .cloud-card {
+        background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+    }
+    .cloud-card:hover {
+        background: color-mix(in srgb, var(--primary) 8%, var(--card-bg));
+        transform: translateY(-2px);
     }
 
     .image-item img {

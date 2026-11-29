@@ -6,6 +6,7 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 interface GeoData {
+    success?: boolean;
     city?: string;
     region?: string;
     country?: string;

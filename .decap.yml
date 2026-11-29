@@ -115,6 +115,31 @@ collections:
                 default: []
                 field: { name: "image", label: "图片", widget: "image" }
 
+    - # 云盘链接（展示在资源页顶部）
+        name: "cloud"
+        label: "云盘"
+        folder: "src/content/cloud"
+        create: true
+        path: "{{slug}}"
+        slug: "{{slug}}"
+        format: "json"
+        fields:
+            - { name: "title", label: "名称", widget: "string" }
+            - { name: "url", label: "链接", widget: "string", hint: "填写完整网盘分享链接，以 http:// 或 https:// 开头" }
+            - { name: "description", label: "说明", widget: "text", required: false }
+            - name: "platform"
+              label: "平台"
+              widget: "select"
+              default: "other"
+              options:
+                  - { label: "百度网盘", value: "baidu" }
+                  - { label: "阿里网盘", value: "aliyun" }
+                  - { label: "夸克网盘", value: "quark" }
+                  - { label: "天翼云盘", value: "tianyi" }
+                  - { label: "123云盘", value: "123" }
+                  - { label: "其他", value: "other" }
+            - { name: "code", label: "提取码", widget: "string", required: false }
+
     - # 相册
         # 集合名称
         name: "albums"
