@@ -59,11 +59,19 @@ const { class: className, style } = Astro.props;
             fetch("/api/visitor", { credentials: "same-origin" })
                 .then((r) => r.json())
                 .then((d: WeatherData) => {
-                    if (d.error) throw new Error(d.error);
+                    const set = (s: string, v: unknown) => { const el = q(s); if (el) el.textContent = v == null ? "--" : String(v); };
+                    // 有位置就先展示位置（即使天气服务暂时不可用）
+                    if (d.city) {
+                        const place = `${d.region ? d.region + "·" : ""}${d.city}`;
+                        set("[data-weather-place]", place);
+                        set("[data-weather-welcome]", `欢迎来自 ${place} 的朋友访问`);
+                    } else {
+                        throw new Error(d.error || "无位置数据");
+                    }
+                    if (d.error || d.temperature == null) return; // 天气暂不可用，保留位置信息
                     const code = d.weatherCode ?? 0;
                     const icon = q("[data-weather-icon]");
                     if (icon) icon.textContent = d.isDay === false ? "☾" : code === 0 ? "☀" : code >= 51 && code <= 82 ? "☂" : code >= 95 ? "⚡" : "☁";
-                    const set = (s: string, v: unknown) => { const el = q(s); if (el) el.textContent = v == null ? "--" : String(v); };
                     set("[data-weather-temp]", d.temperature);
                     set("[data-weather-max]", d.max);
                     set("[data-weather-min]", d.min);
