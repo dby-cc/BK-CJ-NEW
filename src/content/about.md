@@ -16,6 +16,10 @@ title: 关于
 
 ## 联系
 
-如果有想法或建议，欢迎通过友链找到我。
+BilBIL    [俺从不骗人的个人空间-俺从不骗人个人主页-哔哩哔哩视频](https://space.bilibili.com/327349911)
+
+GitHub  [dby-cc (岁岁平安)](https://github.com/dby-cc)
+
+邮箱       2921570493@qq.com
 
 > 胭脂泪，相留醉，几时重。
