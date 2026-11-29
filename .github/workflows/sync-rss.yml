@@ -21,15 +21,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: pnpm
+
+      - name: 安装依赖（sharp 用于封面图转 webp）
+        run: corepack enable && pnpm install --frozen-lockfile
 
       - name: 运行 RSS 同步脚本
         run: node scripts/sync-rss.js
 
-      - name: 提交并推送新文章
+      - name: 提交并推送新文章与封面
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/content/posts/rss scripts/.sync-rss-state.json
+          git add src/content/posts/rss public/assets/images/rss
           if git diff --staged --quiet; then
             echo "没有新文章，无需提交"
           else
