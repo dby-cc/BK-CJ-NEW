@@ -22,12 +22,13 @@ interface CfGeo {
     timezone?: string;
 }
 
-const json = (data: unknown, status = 200, cacheSeconds = 600) =>
+// 响应随访客 IP 变化，绝不能让 CDN 公共缓存（否则所有访客看到同一个人的位置）
+const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), {
         status,
         headers: {
             "content-type": "application/json; charset=utf-8",
-            "cache-control": `public, max-age=${cacheSeconds}`,
+            "cache-control": "private, no-store, must-revalidate",
         },
     });
 
@@ -128,7 +129,7 @@ export const GET: APIRoute = async ({ request }) => {
     }
 
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-        return json({ error: "无法获取访客位置" }, 502, 60);
+        return json({ error: "无法获取访客位置" }, 502);
     }
 
     const location = {
@@ -168,9 +169,8 @@ export const GET: APIRoute = async ({ request }) => {
                 timezone: w.timezone || timezone || "Asia/Shanghai",
             },
             200,
-            600,
         );
     } catch {
-        return json({ ...location, error: "天气数据暂时不可用" }, 200, 120);
+        return json({ ...location, error: "天气数据暂时不可用" }, 200);
     }
 };
