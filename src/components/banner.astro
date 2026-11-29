@@ -129,6 +129,11 @@ const isPerformanceMode = config.banner?.waves?.performanceMode;
                             )}
                         </h2>
                     )}
+                    <div id="hitokoto" class="hitokoto-line mt-3 flex items-center justify-center gap-2 text-sm md:text-base text-white/80 ignore" aria-live="polite">
+                        <span class="hitokoto-mark" aria-hidden="true">“</span>
+                        <span id="hitokoto-text">正在获取一言…</span>
+                        <span id="hitokoto-from" class="hitokoto-from"></span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -226,4 +231,59 @@ const isPerformanceMode = config.banner?.waves?.performanceMode;
     window.initBannerCarousel = () => initWallpaperCarousel('banner-carousel');
 
     onPageViewReady(showBanner);
+
+    // 一言：失败时静默降级，不影响首屏
+    const loadHitokoto = async (): Promise<void> => {
+        const textEl = document.getElementById("hitokoto-text");
+        const fromEl = document.getElementById("hitokoto-from");
+        if (!textEl) return;
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 6000);
+            const res = await fetch("https://v1.hitokoto.cn/?encode=json", {
+                signal: controller.signal,
+                cache: "no-store",
+            });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error("hitokoto request failed");
+            const data = await res.json();
+            textEl.textContent = data.hitokoto || "人生没有标准答案。";
+            if (fromEl) {
+                fromEl.textContent = data.from_who
+                    ? `—— ${data.from_who} · ${data.from || ""}`
+                    : data.from
+                        ? `—— ${data.from}`
+                        : "";
+            }
+        } catch {
+            textEl.textContent = "人生没有标准答案。";
+            if (fromEl) fromEl.textContent = "";
+        }
+    };
+
+    document.addEventListener("astro:after-swap", () => {
+        setTimeout(loadHitokoto, 50);
+    });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", loadHitokoto, { once: true });
+    } else {
+        loadHitokoto();
+    }
 </script>
+
+<style>
+    .hitokoto-line {
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+        letter-spacing: 0.02em;
+    }
+    .hitokoto-mark {
+        font-size: 1.8em;
+        line-height: 0;
+        opacity: 0.6;
+        transform: translateY(0.16em);
+    }
+    .hitokoto-from {
+        opacity: 0.72;
+        font-size: 0.9em;
+    }
+</style>

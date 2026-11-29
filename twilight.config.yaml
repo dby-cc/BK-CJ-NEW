@@ -23,6 +23,7 @@ site:
             - "ignore"
             - "banner-title"
             - "banner-subtitle"
+            - "hitokoto"
         # 翻译时忽略的 HTML 标签
         ignoreTags:
             - "script"
@@ -48,18 +49,21 @@ site:
     # 壁纸配置
     wallpaper:
         # 模式 ("banner" 横幅 | "fullscreen" 全屏 | "none" 纯色)
-        mode: "none"
+        mode: "banner"
         # 图片源配置 (fullscreen 和 banner 模式共享)
         src:
             # 桌面壁纸图片 (相对于 /public 目录; 支持单张图片或图片数组，当数组长度 > 1 时自动启用轮播)
             desktop:
-                - "/assets/images/desktopWallpaper_1.jpg"
-                - "/assets/images/desktopWallpaper_2.jpg"
-                - "/assets/images/desktopWallpaper_3.jpg"
+                - "/assets/images/banner-1.webp"
+                - "/assets/images/banner-2.webp"
+                - "/assets/images/banner-3.webp"
+                - "/assets/images/banner-4.webp"
             # 移动壁纸图片 (相对于 /public 目录; 支持单张图片或图片数组，当数组长度 > 1 时自动启用轮播)
             mobile:
-                - "/assets/images/mobileWallpaper_1.jpg"
-                - "/assets/images/mobileWallpaper_2.jpg"
+                - "/assets/images/banner-mobile-1.webp"
+                - "/assets/images/banner-mobile-2.webp"
+                - "/assets/images/banner-mobile-3.webp"
+                - "/assets/images/banner-mobile-4.webp"
         # 壁纸位置 ('top' | 'center' | 'bottom')
         position: "center"
         # 轮播配置 (fullscreen 和 banner 模式共享)
@@ -145,7 +149,11 @@ site:
             # 动画周期 (s)
             interval: 1.5
     # favicon 配置
-    favicon: []
+    favicon:
+        - src: "/favicon/binhai-icon-192.png"
+          sizes: "192x192"
+        - src: "/favicon/binhai-icon.ico"
+          sizes: "32x32"
     # bangumi 配置
     bangumi:
         # 用户 ID
@@ -248,7 +256,7 @@ profile:
     # 头像配置 (相对于 /public 目录)
     avatar: "/avatar.webp"
     # 信息配置
-    name: "站长"
+    name: "东滨乙"
     # 简介配置
     bio: "胭脂泪，相留醉，几时重"
     # 链接配置
