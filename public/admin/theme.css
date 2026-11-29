@@ -1,6 +1,6 @@
 /* ============================================================
-   滨海站 · Decap CMS 后台主题
-   天青色 / 霞鹜文楷 / 圆角卡片 / 舒适留白
+   滨海站 · 内容管理后台  —— 天青液态玻璃主题 (v2 重建版)
+   设计语言： translucent glass / 天青 / 柔光 / 霞鹜文楷 / 大圆角
    ============================================================ */
 
 @font-face {
@@ -10,46 +10,89 @@
 }
 
 :root {
-    --bh-primary: #0e7490;
-    --bh-primary-hover: #0891b2;
-    --bh-primary-soft: #e0f2f7;
-    --bh-bg: #f4f8fa;
-    --bh-card: #ffffff;
-    --bh-text: #27414b;
+    /* 天青色阶 */
+    --bh-c900: #083344;
+    --bh-c800: #0e7490;
+    --bh-c700: #0e88a6;
+    --bh-c600: #0891b2;
+    --bh-c500: #06b6d4;
+    --bh-c400: #22d3ee;
+    --bh-c200: #a5f3fc;
+    --bh-c100: #cffafe;
+    --bh-c50: #ecfeff;
+
+    /* 语义变量 */
+    --bh-primary: var(--bh-c700);
+    --bh-primary-hover: var(--bh-c600);
+    --bh-primary-soft: rgba(8, 145, 178, 0.10);
+    --bh-ink: #1c3b47;
     --bh-muted: #6b8791;
-    --bh-border: #dbe7ec;
-    --bh-radius: 12px;
-    --bh-shadow: 0 4px 18px rgba(14, 116, 144, 0.08);
+    --bh-line: rgba(14, 116, 144, 0.14);
+    --bh-glass: rgba(255, 255, 255, 0.72);
+    --bh-glass-strong: rgba(255, 255, 255, 0.88);
+    --bh-radius: 16px;
+    --bh-radius-sm: 11px;
+    --bh-shadow: 0 8px 30px rgba(8, 90, 115, 0.10);
+    --bh-shadow-lg: 0 18px 50px rgba(8, 90, 115, 0.18);
+    --bh-blur: blur(18px) saturate(150%);
 }
 
-/* 全局字体与背景 */
+/* ---------- 全局：流动液态玻璃背景 ---------- */
 html,
 body {
     font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif !important;
-    background: var(--bh-bg) !important;
-    color: var(--bh-text) !important;
+    color: var(--bh-ink) !important;
     font-size: 15px !important;
-}
-* {
-    scrollbar-width: thin;
-    scrollbar-color: var(--bh-primary) transparent;
-}
-
-/* 主色：把 Decap 默认蓝 #3a69c7 / #4863c6 全部替换成天青 */
-[class*="AppHeader"],
-[class*="Sidebar"],
-[class*="Button"],
-[class*="button"],
-[class*="NavLink"],
-[class*="Control"],
-[class*="Toolbar"] {
-    --cms-active: var(--bh-primary);
+    background-color: #eaf6f9 !important;
+    background-image:
+        radial-gradient(1100px 620px at 8% -8%, rgba(34, 211, 238, 0.28), transparent 60%),
+        radial-gradient(900px 620px at 100% 0%, rgba(8, 145, 178, 0.22), transparent 58%),
+        radial-gradient(800px 700px at 85% 100%, rgba(165, 243, 252, 0.42), transparent 60%),
+        linear-gradient(150deg, #f2fbfd 0%, #e3f4f8 48%, #dff0f5 100%) !important;
+    background-attachment: fixed !important;
 }
 
-/* 顶部栏 */
+/* 柔光漂浮斑点，营造玻璃后的流动感 */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        radial-gradient(360px 360px at 20% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
+        radial-gradient(420px 420px at 78% 62%, rgba(165, 243, 252, 0.45), transparent 70%);
+    animation: bh-float 18s ease-in-out infinite alternate;
+}
+@keyframes bh-float {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(-24px, 22px, 0) scale(1.06); }
+}
+
+/* Decap 的最外层容器需透明，才能透出背景 */
+[class*="App"],
+[class*="app"] {
+    background-color: transparent !important;
+}
+
+/* 滚动条 */
+* { scrollbar-width: thin; scrollbar-color: var(--bh-c500) transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--bh-c500), var(--bh-c700));
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 顶栏 ---------- */
 [class*="AppHeader"] {
-    background: linear-gradient(135deg, #0e7490 0%, #0891b2 100%) !important;
-    box-shadow: 0 2px 14px rgba(14, 116, 144, 0.25) !important;
+    background: linear-gradient(100deg, rgba(14, 116, 144, 0.94), rgba(6, 182, 212, 0.90)) !important;
+    backdrop-filter: var(--bh-blur) !important;
+    -webkit-backdrop-filter: var(--bh-blur) !important;
+    box-shadow: 0 6px 24px rgba(8, 90, 115, 0.28) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
     color: #fff !important;
 }
 [class*="AppHeader"] a,
@@ -58,170 +101,199 @@ body {
 [class*="AppHeaderSiteLink"],
 [class*="AppHeaderLogo"] {
     color: #fff !important;
-    opacity: 0.92;
+    opacity: 0.94;
+    transition: all 0.18s ease !important;
 }
 [class*="AppHeaderNavLink"]:hover,
 [class*="AppHeaderButton"]:hover {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.14) !important;
-    border-radius: 8px;
+    opacity: 1 !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-radius: 10px !important;
+}
+[class*="AppHeaderNavLinkActive"] {
+    background: rgba(255, 255, 255, 0.20) !important;
+    border-radius: 10px !important;
 }
 [class*="AppHeaderQuickNewButton"] {
     background: #fff !important;
-    color: var(--bh-primary) !important;
-    border-radius: 10px !important;
-    font-weight: 700;
+    color: var(--bh-c800) !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
 }
-[class*="AppHeaderQuickNewButton"] * {
-    color: var(--bh-primary) !important;
-}
+[class*="AppHeaderQuickNewButton"] * { color: var(--bh-c800) !important; }
 
-/* 侧边栏 */
+/* ---------- 侧边栏 ---------- */
 [class*="SidebarContainer"] {
-    background: var(--bh-card) !important;
-    border: 1px solid var(--bh-border) !important;
+    background: var(--bh-glass) !important;
+    backdrop-filter: var(--bh-blur) !important;
+    -webkit-backdrop-filter: var(--bh-blur) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
     border-radius: var(--bh-radius) !important;
     box-shadow: var(--bh-shadow) !important;
-    padding: 14px 8px !important;
-    margin: 12px 0 0 12px !important;
+    padding: 16px 10px !important;
+    margin: 14px 0 0 14px !important;
 }
 [class*="SidebarHeading"] {
-    color: var(--bh-primary) !important;
-    font-size: 15px !important;
+    color: var(--bh-c800) !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.3px;
-    padding: 0 16px !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    padding: 0 16px 8px !important;
+    opacity: 0.85;
 }
 [class*="SidebarNavLink"] {
-    border-radius: 9px !important;
-    color: var(--bh-text) !important;
-    padding: 8px 16px !important;
+    border-radius: 11px !important;
+    color: var(--bh-ink) !important;
+    padding: 10px 16px !important;
+    margin: 2px 4px !important;
+    font-weight: 500 !important;
     transition: all 0.18s ease !important;
 }
 [class*="SidebarNavLink"]:hover {
     background: var(--bh-primary-soft) !important;
-    color: var(--bh-primary) !important;
+    color: var(--bh-c800) !important;
+    transform: translateX(2px);
 }
 [class*="sidebarNavLinkActive"] {
-    background: var(--bh-primary) !important;
+    background: linear-gradient(100deg, var(--bh-c700), var(--bh-c500)) !important;
     color: #fff !important;
-    border-left-color: #0a5f75 !important;
+    border-left-color: transparent !important;
+    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.30) !important;
 }
-[class*="sidebarNavLinkActive"] * {
-    color: #fff !important;
-}
+[class*="sidebarNavLinkActive"] * { color: #fff !important; }
 
-/* 主体内容卡片 */
+/* ---------- 主内容卡片（玻璃面板） ---------- */
 [class*="CollectionContainer"],
 [class*="EditorContainer"],
 [class*="ControlPaneContainer"],
 [class*="PreviewPaneContainer"],
-[class*="PanelContainer"] {
-    background: var(--bh-card) !important;
+[class*="PanelContainer"],
+[class*="SettingsPane"] {
+    background: var(--bh-glass) !important;
+    backdrop-filter: var(--bh-blur) !important;
+    -webkit-backdrop-filter: var(--bh-blur) !important;
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
     border-radius: var(--bh-radius) !important;
+    box-shadow: var(--bh-shadow) !important;
 }
 [class*="AppMainContainer"] {
-    background: var(--bh-bg) !important;
+    background: transparent !important;
 }
 
-/* 按钮：主色替换 */
+/* ---------- 按钮 ---------- */
 [class*="Button"]:not([class*="AppHeader"]),
 button {
-    border-radius: 9px !important;
+    border-radius: var(--bh-radius-sm) !important;
+    transition: all 0.18s ease !important;
 }
 [class*="CollectionTopNewButton"],
 [class*="PublishedToolbarButton"],
 [class*="ToolbarButton"] {
-    background: var(--bh-primary) !important;
+    background: linear-gradient(100deg, var(--bh-c700), var(--bh-c500)) !important;
     color: #fff !important;
     border: none !important;
-    border-radius: 9px !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 14px rgba(8, 145, 178, 0.22) !important;
 }
 [class*="CollectionTopNewButton"] *,
-[class*="PublishedToolbarButton"] * {
-    color: #fff !important;
-}
+[class*="PublishedToolbarButton"] * { color: #fff !important; }
 [class*="CollectionTopNewButton"]:hover,
 [class*="PublishedToolbarButton"]:hover {
-    background: var(--bh-primary-hover) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(8, 145, 178, 0.34) !important;
 }
 
-/* 输入框 / 表单 */
+/* ---------- 输入框 / 表单 ---------- */
 input[type="text"],
 input[type="email"],
 input[type="url"],
 input[type="password"],
 input[type="number"],
 textarea,
-[class*="TextInput"] {
-    border-radius: 8px !important;
-    border: 1px solid var(--bh-border) !important;
+[class*="TextInput"],
+[class*="Select"] select {
+    border-radius: 10px !important;
+    border: 1px solid var(--bh-line) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
     font-family: inherit !important;
+    color: var(--bh-ink) !important;
+    transition: all 0.18s ease !important;
 }
 input:focus,
-textarea:focus {
-    border-color: var(--bh-primary) !important;
-    box-shadow: 0 0 0 3px var(--bh-primary-soft) !important;
+textarea:focus,
+[class*="TextInput"]:focus-within {
+    border-color: var(--bh-c500) !important;
+    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18) !important;
     outline: none !important;
 }
-
-/* 字段标签 */
 [class*="FieldLabel"],
 [class*="fieldLabel"] {
-    color: var(--bh-text) !important;
+    color: var(--bh-c800) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.2px !important;
+    letter-spacing: 0.3px !important;
 }
 
-/* 链接与选中态 */
-a {
-    color: var(--bh-primary) !important;
-}
-
-/* 弹窗 */
-[class*="StyledModal"] {
-    border-radius: 16px !important;
-    box-shadow: 0 18px 50px rgba(14, 116, 144, 0.2) !important;
-}
-
-/* 列表项悬停 */
+/* ---------- 列表项 ---------- */
 [class*="CollectionEntry"],
 [class*="ListItem"] {
-    border-radius: 10px !important;
-    transition: background 0.18s ease !important;
+    border-radius: 12px !important;
+    transition: all 0.18s ease !important;
+    border: 1px solid transparent !important;
 }
 [class*="CollectionEntry"]:hover,
 [class*="ListItem"]:hover {
     background: var(--bh-primary-soft) !important;
+    border-color: var(--bh-line) !important;
+    transform: translateX(3px);
 }
 
-/* 编辑器预览区字体 */
-[class*="Preview"] {
-    font-family: "LXGW WenKai", "PingFang SC", sans-serif !important;
+/* ---------- 链接 ---------- */
+a { color: var(--bh-c700) !important; }
+
+/* ---------- 弹窗（毛玻璃） ---------- */
+[class*="StyledModal"],
+[class*="Modal"] {
+    border-radius: 20px !important;
+    background: var(--bh-glass-strong) !important;
+    backdrop-filter: var(--bh-blur) !important;
+    -webkit-backdrop-filter: var(--bh-blur) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    box-shadow: var(--bh-shadow-lg) !important;
 }
 
-/* 滚动条美化 */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+/* ---------- 编辑器预览 ---------- */
+[class*="Preview"] { font-family: "LXGW WenKai", "PingFang SC", sans-serif !important; }
+
+/* ---------- 登录页：品牌化 ---------- */
+[class*="LoginPage"],
+[class*="login"] {
+    background: transparent !important;
 }
-::-webkit-scrollbar-thumb {
-    background: var(--bh-primary);
-    border-radius: 8px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
+/* 登录卡片玻璃化 */
+[class*="NetlifyAuthenticator"],
+[class*="GitHubAuthenticator"],
+[class*="Authenticator"] {
+    background: var(--bh-glass-strong) !important;
+    backdrop-filter: var(--bh-blur) !important;
+    -webkit-backdrop-filter: var(--bh-blur) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--bh-shadow-lg) !important;
+    padding: 36px !important;
 }
 
-/* 响应式：移动端留白 */
+/* ---------- 响应式 ---------- */
 @media (max-width: 800px) {
-    [class*="SidebarContainer"] {
-        margin: 8px !important;
-        padding: 8px !important;
-    }
+    [class*="SidebarContainer"] { margin: 8px !important; padding: 8px !important; }
     [class*="AppHeaderContent"],
-    [class*="AppMainContainer"] {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-    }
+    [class*="AppMainContainer"] { margin-left: 0 !important; margin-right: 0 !important; }
+}
+
+/* 尊重减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+    body::before { animation: none !important; }
+    * { transition-duration: 0.01ms !important; }
 }

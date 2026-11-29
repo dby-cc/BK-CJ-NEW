@@ -6,6 +6,7 @@ import { skillsData } from "./skills";
 import { timelineData } from "./timeline";
 import { i18n } from "../i18n/translation";
 import I18nKey from "../i18n/i18nKey";
+import { getCategoryPathParts } from "@utils/category";
 
 
 export interface DirectoryNode {
@@ -41,9 +42,15 @@ export async function getDirectoryTree(): Promise<DirectoryNode[]> {
     const posts = await getSortedPosts();
     for (const post of posts) {
         if (post.data.draft) continue;
-        const parts = post.id.split('/');
-        const fileName = parts.pop()!;
-        const paths = [rootMap.posts, ...parts];
+        const fileName = post.id.split('/').pop()!;
+        // 按文章的分类(category)分组，而不是物理文件路径。
+        // 这样 RSS 文章会归入「知乎日报 / 人人都是产品经理 / 少数派」三个分类，
+        // 与归档页、侧栏分类保持一致，不再只显示一个 "rss" 文件夹。
+        const categoryParts = getCategoryPathParts(post.data.category as any);
+        const groups = categoryParts && categoryParts.length > 0
+            ? categoryParts
+            : [i18n(I18nKey.uncategorized)];
+        const paths = [rootMap.posts, ...groups];
         addNode(paths, post.data.directoryTitle || post.data.title || fileName, `/posts/${post.id}/`);
     }
 

@@ -77,37 +77,55 @@ const id = `profile-${side}`;
 </style>
 
 <script is:inline>
-    // 访客统计：总访客用不蒜子在线计数（全站累计），今日访客用本地按天去重
+    // 访客统计：总访客用不蒜子在线累计；今日访客优先读 Cloudflare KV 的真实全站数据，
+    // 未绑定 KV / 请求失败时降级为本机按天去重。
     (() => {
         const FALLBACK_KEY = "blog-blog-local-traffic";
         const HITS_ID = "busuanzi_value_site_uv";
         const TODAY_ID = "today-visitor-count";
         const CDN = "https://cdn.jsdelivr.net/npm/busuanzi@2.3.0/bsz.pure.mini.js";
+        let kvFetched = false; // KV 数据一次加载，整站 SPA 换页复用
 
-        // 北京时间(UTC+8)的当天日期，避免用 UTC 导致 8:00 前算成昨天
-        const todayCN = () => {
-            const d = new Date(Date.now() + 8 * 3600 * 1000);
-            return d.toISOString().slice(0, 10);
+        const todayCN = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+
+        const localFallback = () => {
+            const today = todayCN();
+            let local = { date: today, siteUv: 0, visitorMarked: false };
+            try { local = { ...local, ...JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}") }; } catch {}
+            if (local.date !== today) local = { date: today, siteUv: local.siteUv || 0, visitorMarked: false };
+            if (!local.visitorMarked) { local.siteUv += 1; local.visitorMarked = true; }
+            try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(local)); } catch {}
+            const todayEl = document.getElementById(TODAY_ID);
+            if (todayEl && (!/^\d+$/.test((todayEl.textContent || "").trim()) || todayEl.textContent === "--")) {
+                todayEl.textContent = "1";
+            }
+            const hits = document.getElementById(HITS_ID);
+            if (hits && !/^\d+$/.test((hits.textContent || "").trim())) hits.textContent = String(local.siteUv);
+        };
+
+        const loadKV = async () => {
+            if (kvFetched) return;
+            kvFetched = true;
+            try {
+                const res = await fetch("/api/stats", { cache: "no-store" });
+                const data = await res.json();
+                if (data && data.source === "kv") {
+                    const todayEl = document.getElementById(TODAY_ID);
+                    if (todayEl && typeof data.today === "number") todayEl.textContent = String(data.today);
+                    // 总访客：如不蒜子尚未填充，用 KV 值兜底
+                    const hits = document.getElementById(HITS_ID);
+                    if (hits && !/^\d+$/.test((hits.textContent || "").trim()) && typeof data.total === "number") {
+                        hits.textContent = String(data.total);
+                    }
+                } else {
+                    localFallback();
+                }
+            } catch {
+                localFallback();
+            }
         };
 
         const setup = () => {
-            // 总访客兜底数字（不蒜子脚本加载前的临时值）
-            const today = todayCN();
-            let local = { date: today, pagePv: 0, sitePv: 0, siteUv: 0, visitorMarked: false };
-            try { local = { ...local, ...JSON.parse(localStorage.getItem(FALLBACK_KEY) || "{}") }; } catch {}
-            if (local.date !== today) local = { date: today, pagePv: 0, sitePv: local.sitePv || 0, siteUv: local.siteUv || 0, visitorMarked: false };
-            local.pagePv += 1;
-            local.sitePv += 1;
-            if (!local.visitorMarked) { local.siteUv += 1; local.visitorMarked = true; }
-            try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(local)); } catch {}
-
-            const hits = document.getElementById(HITS_ID);
-            if (hits && !/^\d+$/.test((hits.textContent || "").trim())) hits.textContent = String(local.siteUv);
-
-            // 今日访客：本机当天首次访问计 1，同一天重复浏览不叠加
-            const todayEl = document.getElementById(TODAY_ID);
-            if (todayEl) todayEl.textContent = "1";
-
             // 加载不蒜子官方脚本，填入全站累计总访客
             if (!document.querySelector("script[data-traffic-counter]")) {
                 const s = document.createElement("script");
@@ -116,6 +134,7 @@ const id = `profile-${side}`;
                 s.dataset.trafficCounter = "true";
                 document.head.appendChild(s);
             }
+            loadKV();
         };
 
         setup();
