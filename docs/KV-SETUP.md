@@ -16,15 +16,17 @@
    ```
    创建完成后会看到一串 **命名空间 ID**，先复制备用。
 
-3. 回到 **Workers 和 Pages** → 你的项目 `bk-cj-new` → **设置**（Settings）→ **函数**（Functions）
-   → 找到 **KV 命名空间绑定**（KV namespace bindings）→ 点 **添加绑定**（Add binding）。
+3. 回到 **Workers 和 Pages** → 你的项目 `bk-cj-new` → **设置**（Settings）
+   → 点右侧的 **绑定**（Bindings）（新版界面没有"函数"这一项，KV 绑定已移到"绑定"里）
+   → 找到 **KV 命名空间** 栏 → 点 **添加**（Add）。
 
 4. 填写：
    - **变量名称**（Variable name）：`BLOG_STATS`  ← 必须完全一致，大小写敏感
    - **KV 命名空间**（KV namespace）：选择第 2 步创建的 `blog-stats`
 
-5. 点 **保存**。Cloudflare 会提示需要**重新部署**才能生效，点 **重新部署**（Redeploy），
-   或者随便改一处再推送触发一次部署。
+5. 点 **保存**。**关键：必须重新部署一次才会生效**——当前线上运行的是加绑定之前那版 worker，
+   读不到新绑定的 KV。到项目顶部 **部署**（Deployments）标签 → 点 **重新部署**（Redeploy）；
+   或者推送任意一次代码触发自动部署亦可。
 
 6. 验证：浏览器打开 `https://grbk.de5.net/api/stats/`，返回应为：
    ```json
