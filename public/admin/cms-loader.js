@@ -1,9 +1,9 @@
-/* 滨海站后台加载器：先注入天青主题样式，再加载 Decap CMS 本体 */
+/* 滨海站后台加载器：先注入天青液态玻璃主题，再加载 Decap CMS 本体 */
 (function () {
-    // 注入主题样式表
+    // 注入主题样式表（带版本号，绕过 CDN 缓存，确保后台立即用上新主题）
     var link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/admin/theme.css";
+    link.href = "/admin/theme.css?v=2f3f969";
     document.head.appendChild(link);
 
     // 加载真正的 Decap CMS
