@@ -50,7 +50,7 @@ const CITY_ZH: Record<string, string> = {
     Guangzhou: "广州", Shenzhen: "深圳", Dongguan: "东莞", Foshan: "佛山",
     Hangzhou: "杭州", Ningbo: "宁波", Wenzhou: "温州", Nanjing: "南京",
     Suzhou: "苏州", Wuxi: "无锡", Changzhou: "常州", Xuzhou: "徐州",
-    Chengdu: "成都", Wuhan: "武汉", Xi'an: "西安", Xian: "西安",
+    Chengdu: "成都", Wuhan: "武汉", "Xi'an": "西安", Xian: "西安",
     Zhengzhou: "郑州", Jinan: "济南", Qingdao: "青岛", Hefei: "合肥",
     Changsha: "长沙", Kunming: "昆明", Guiyang: "贵阳", Nanning: "南宁",
     Fuzhou: "福州", Xiamen: "厦门", Quanzhou: "泉州", Nanchang: "南昌",
