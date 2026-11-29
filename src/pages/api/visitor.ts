@@ -97,6 +97,39 @@ export const GET: APIRoute = async ({ request }) => {
         return json({ error: "无法获取访客位置" }, 502, 60);
     }
 
+    // 3) Cloudflare 的城市名多为英文，尝试用 ipwho.is 中文包补全（失败不影响主流程）
+    if (city && !/[\u4e00-\u9fa5]/.test(city)) {
+        try {
+            const clientIp =
+                request.headers.get("CF-Connecting-IP") ||
+                request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+                "";
+            if (clientIp) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3000);
+                try {
+                    const res = await fetch(
+                        `https://ipwho.is/${encodeURIComponent(clientIp)}?lang=zh-CN`,
+                        { signal: controller.signal },
+                    );
+                    if (res.ok) {
+                        const geo = (await res.json()) as GeoData;
+                        if (geo.success !== false && geo.city && /[\u4e00-\u9fa5]/.test(geo.city)) {
+                            city = geo.city;
+                            if (geo.region && /[\u4e00-\u9fa5]/.test(geo.region)) {
+                                region = cleanRegion(geo.region);
+                            }
+                        }
+                    }
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+        } catch {
+            // 保留 Cloudflare 的英文城市名
+        }
+    }
+
     const location = {
         city: city.replace(/市$/, "") || "远方",
         region,
