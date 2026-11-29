@@ -51,7 +51,10 @@ collections:
               label: "路径"
               widget: hidden
               index_file: "_index"
-      # 不开启 nested：文章扁平展示，侧栏不再多出一层 rss 子文件夹
+      nested:
+          depth: 10
+          summary: "{{dirname}}"
+          subfolders: false
       media_folder: ""
       public_folder: ""
       fields:
