@@ -1,0 +1,38 @@
+name: 同步 RSS 文章
+
+# 定时（每天北京时间 8:00 / 20:00 各一次）+ 手动触发
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  workflow_dispatch:
+
+# 赋予推送权限（同步的新文章需要提交回仓库）
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 运行 RSS 同步脚本
+        run: node scripts/sync-rss.js
+
+      - name: 提交并推送新文章
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/posts/rss scripts/.sync-rss-state.json
+          if git diff --staged --quiet; then
+            echo "没有新文章，无需提交"
+          else
+            git commit -m "chore: 自动同步 RSS 文章 [skip ci]"
+            git push
+          fi
