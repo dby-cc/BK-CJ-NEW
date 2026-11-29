@@ -1,0 +1,120 @@
+---
+import { Icon } from "astro-icon/components";
+import WidgetLayout from "@components/sidebar/widgetLayout.astro";
+
+interface Props {
+    class?: string;
+    style?: string;
+    side?: string;
+}
+const { class: className, style } = Astro.props;
+---
+
+<WidgetLayout name="天气 · 此刻" id="weather" class={className} style={style}>
+    <div class="weather-card" aria-label="访客位置与天气">
+        <div class="weather-main">
+            <span class="weather-icon" data-weather-icon>☁</span>
+            <span class="weather-temp" data-weather-temp>--</span>
+            <span class="weather-clock" data-weather-clock>--:--:--</span>
+        </div>
+        <div class="weather-place" data-weather-place>正在定位…</div>
+        <div class="weather-range">
+            <span>最高 <b data-weather-max>--</b>°</span>
+            <i></i>
+            <span>最低 <b data-weather-min>--</b>°</span>
+            <i></i>
+            <span>体感 <b data-weather-feel>--</b>°</span>
+        </div>
+        <div class="weather-details">
+            <span><Icon name="mdi:water-percent" /> 湿度 <b data-weather-humidity>--</b>%</span>
+            <span><Icon name="material-symbols:air-rounded" /> <b data-weather-wind>--</b> <b data-weather-winddir>--</b></span>
+            <span><Icon name="material-symbols:water-drop-rounded" /> 降水概率 <b data-weather-rain>--</b>%</span>
+            <span><Icon name="material-symbols:wb-sunny-rounded" /> 紫外线 <b data-weather-uv>--</b></span>
+        </div>
+        <div class="weather-welcome"><Icon name="material-symbols:location-on-rounded" /> <span data-weather-welcome>欢迎路过这里的朋友</span></div>
+    </div>
+</WidgetLayout>
+
+<script>
+    type WeatherData = {
+        city?: string; region?: string; weatherCode?: number; isDay?: boolean;
+        temperature?: number; apparent?: number; max?: number; min?: number;
+        humidity?: number; windSpeed?: number; windDirection?: string;
+        precipitationProbability?: number; uvIndex?: number; error?: string;
+    };
+
+    function initWeather() {
+        document.querySelectorAll<HTMLElement>(".weather-card").forEach((card) => {
+            if (card.dataset.ready === "true") return;
+            card.dataset.ready = "true";
+            const q = (s: string) => card.querySelector<HTMLElement>(s);
+
+            const tick = () => {
+                const el = q("[data-weather-clock]");
+                if (el) el.textContent = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+            };
+            tick();
+            window.setInterval(tick, 1000);
+
+            fetch("/api/visitor", { credentials: "same-origin" })
+                .then((r) => r.json())
+                .then((d: WeatherData) => {
+                    if (d.error) throw new Error(d.error);
+                    const code = d.weatherCode ?? 0;
+                    const icon = q("[data-weather-icon]");
+                    if (icon) icon.textContent = d.isDay === false ? "☾" : code === 0 ? "☀" : code >= 51 && code <= 82 ? "☂" : code >= 95 ? "⚡" : "☁";
+                    const set = (s: string, v: unknown) => { const el = q(s); if (el) el.textContent = v == null ? "--" : String(v); };
+                    set("[data-weather-temp]", d.temperature);
+                    set("[data-weather-max]", d.max);
+                    set("[data-weather-min]", d.min);
+                    set("[data-weather-feel]", d.apparent);
+                    set("[data-weather-humidity]", d.humidity);
+                    set("[data-weather-wind]", d.windSpeed);
+                    set("[data-weather-winddir]", d.windDirection);
+                    set("[data-weather-rain]", d.precipitationProbability);
+                    set("[data-weather-uv]", d.uvIndex);
+                    const place = `${d.region ? d.region + "·" : ""}${d.city || "远方"}`;
+                    set("[data-weather-place]", place);
+                    set("[data-weather-welcome]", `欢迎来自 ${place} 的朋友访问`);
+                })
+                .catch(() => {
+                    // 本地静态预览无后端 API 时，展示占位数据，避免整片 "--"
+                    const icon = q("[data-weather-icon]");
+                    if (icon) icon.textContent = "☁";
+                    set("[data-weather-temp]", "--");
+                    set("[data-weather-max]", "--");
+                    set("[data-weather-min]", "--");
+                    set("[data-weather-feel]", "--");
+                    set("[data-weather-humidity]", "--");
+                    set("[data-weather-wind]", "--");
+                    set("[data-weather-winddir]", "");
+                    set("[data-weather-rain]", "--");
+                    set("[data-weather-uv]", "--");
+                    setText("[data-weather-place]", "本地预览 · 部署后显示实时天气");
+                    setText("[data-weather-welcome]", "欢迎路过这里的朋友");
+                });
+            function setText(s: string, v: string) { const el = q(s); if (el) el.textContent = v; }
+        });
+    }
+    initWeather();
+    document.addEventListener("astro:page-load", initWeather);
+</script>
+
+<style>
+    .weather-card { color: var(--deep-text); }
+    .weather-main { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 0.2rem; }
+    .weather-icon { color: var(--primary); font-size: 1.8rem; line-height: 1; }
+    .weather-temp { font-size: 2.1rem; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+    .weather-temp::after { content: "°"; font-size: 1.3rem; vertical-align: top; }
+    .weather-clock { margin-left: auto; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--deep-text) 82%, transparent); }
+    .weather-place { margin-top: 0.5rem; color: color-mix(in srgb, var(--deep-text) 60%, transparent); font-size: 0.78rem; font-weight: 600; }
+    .weather-range { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; color: color-mix(in srgb, var(--deep-text) 58%, transparent); font-size: 0.76rem; }
+    .weather-range b { color: var(--deep-text); font-weight: 700; }
+    .weather-range i { width: 1px; height: 0.75rem; background: color-mix(in srgb, var(--deep-text) 16%, transparent); }
+    .weather-details { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.3rem; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed color-mix(in srgb, var(--deep-text) 14%, transparent); }
+    .weather-details span { display: inline-flex; align-items: center; gap: 0.22rem; color: color-mix(in srgb, var(--deep-text) 58%, transparent); font-size: 0.7rem; }
+    .weather-details :global(svg) { width: 0.82rem; height: 0.82rem; color: var(--primary); flex: 0 0 auto; }
+    .weather-details b { color: var(--deep-text); font-weight: 700; }
+    .weather-welcome { display: flex; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 0.85rem; padding: 0.55rem 0.4rem; border-radius: 0.7rem; background: color-mix(in srgb, var(--primary) 9%, transparent); color: var(--primary); font-size: 0.76rem; font-weight: 700; text-align: center; }
+    .weather-welcome :global(svg) { width: 0.9rem; height: 0.9rem; flex: 0 0 auto; }
+</style>

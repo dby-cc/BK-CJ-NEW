@@ -1,0 +1,13 @@
+{
+    "title": "滨海站上线",
+    "description": "在 Cloudflare Pages 上搭建完成，正式开始记录生活与分享。",
+    "type": "achievement",
+    "startDate": "2026-11-29",
+    "endDate": "",
+    "skills": ["Astro", "Cloudflare Pages"],
+    "achievements": [],
+    "links": [],
+    "icon": "material-symbols:rocket-launch-rounded",
+    "color": "#0ea5b7",
+    "featured": true
+}
