@@ -22,7 +22,7 @@ jobs:
       - name: 安装 pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 9.14.4
+          # 不写死版本：跟随 package.json 的 packageManager，升级时不会掉队
           run_install: false
 
       - name: 设置 Node.js
@@ -46,5 +46,7 @@ jobs:
             echo "没有新文章，无需提交"
           else
             git commit -m "chore: 自动同步 RSS 文章 [skip ci]"
+            # 期间若有别人的提交，先 rebase 再推，避免整趟白跑
+            git pull --rebase origin main
             git push
           fi
