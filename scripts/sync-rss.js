@@ -387,6 +387,8 @@ async function main() {
     }
     saveState(loadState());
     console.log(`[sync-rss] 完成，共 ${total} 篇${dryRun ? "（dry-run，未写入）" : ""}（每源最多 ${perSource} 篇，覆盖式更新，正文全文）`);
+  // 三个源一个都没抓到时不能静默成功：否则 Actions 全绿，但一篇文章都没更新。
+  if (total === 0) throw new Error("所有 RSS 源都没抓到文章（源站或 plink.anyfeeder.com 可能挂了）");
 }
 
 main().catch((err) => { console.error("[sync-rss] 致命错误:", err.message); process.exit(1); });
