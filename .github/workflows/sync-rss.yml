@@ -15,16 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      # setup-node 的 cache: pnpm 会先执行 `pnpm --version` 算缓存键，
+      # 所以必须先把 pnpm 装上，否则整趟任务在这一步就失败。
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.14.4
+          run_install: false
 
       - name: 设置 Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: pnpm
 
       - name: 安装依赖（sharp 用于封面图转 webp）
-        run: corepack enable && pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: 运行 RSS 同步脚本
         run: node scripts/sync-rss.js
