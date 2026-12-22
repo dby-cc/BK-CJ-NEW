@@ -28,6 +28,7 @@ jobs:
 
       - name: 同步项目更新到「我的项目」页
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE: ${{ inputs.force }}
         run: |
           if [ "$FORCE" = "true" ]; then
