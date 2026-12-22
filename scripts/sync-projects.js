@@ -1,7 +1,9 @@
 /**
  * 自动发现 GitHub 账号下的所有项目，把它们的更新同步成「项目动态」文章，
- * 发布到两个站：
- *   1) BK-CJ-NEW（Astro 静态站）：写 src/content/posts/projects/<id>.md，
+ * 并同步到「我的项目」展示页，发布到两个站：
+ *   1) BK-CJ-NEW（Astro 静态站）：
+ *      - 写 src/content/posts/projects/<id>.md（项目动态文章）
+ *      - 写 src/content/projects/<id>.json（「我的项目」页的项目卡片）
  *      提交后 Cloudflare Pages 自动部署；
  *   2) dbybk-blog（Cloudflare 动态主站）：用 Admin API Key 幂等创建/更新并发布。
  *
@@ -32,6 +34,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const STATE_FILE = path.join(ROOT, "scripts", ".sync-projects-state.json");
 const POSTS_DIR = path.join(ROOT, "src", "content", "posts", "projects");
+const PROJECTS_DIR = path.join(ROOT, "src", "content", "projects");
 
 const args = process.argv.slice(2);
 const force = args.includes("--force");
@@ -95,6 +98,12 @@ async function discoverProjects() {
       category: "项目动态",
       description: r.description || "",
       defaultBranch: r.default_branch || "main",
+      // 供「我的项目」卡片使用
+      language: r.language || "",
+      topics: Array.isArray(r.topics) ? r.topics : [],
+      homepage: r.homepage || "",
+      createdAt: r.created_at || "",
+      raw: r,
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -210,7 +219,7 @@ async function collectProject(p) {
   const body = lines.join("\n").trim();
   const summary = `${displayName}${version ? ` ${version}` : ""}：${intro.slice(0, 100)}`;
 
-  return { title, body, headSha, releaseTag: release?.tag_name || "", updated: fmtDate(latestCommitDate), version, summary };
+  return { title, body, headSha, releaseTag: release?.tag_name || "", updated: fmtDate(latestCommitDate), version, summary, displayName };
 }
 
 function writeStaticPost(p, info) {
@@ -233,6 +242,84 @@ function writeStaticPost(p, info) {
   fs.mkdirSync(POSTS_DIR, { recursive: true });
   const file = path.join(POSTS_DIR, `${p.id}.md`);
   fs.writeFileSync(file, frontmatter + info.body + "\n", "utf-8");
+  return file;
+}
+
+/** 从语言/主题/简介推断「我的项目」页需要的分类 */
+function inferCategory(p) {
+  const text = [p.repo, p.description, ...p.topics].join(" ").toLowerCase();
+  if (/\b(ai|llm|gpt|machine-learning|深度学习|大模型)\b/.test(text)) return "ai";
+  if (/\b(game|游戏)\b/.test(text)) return "game";
+  if (/\b(library|sdk|plugin|组件|库)\b/.test(text)) return "library";
+  if (
+    /^(html|css|javascript|typescript)$/i.test(p.language || "") ||
+    /\b(pwa|website|web|frontend|single-file|astro|vue|react|svelte)\b/.test(text)
+  ) {
+    return "website";
+  }
+  return "software";
+}
+
+/** 技术栈：主语言 + topics 里命中的技术名 */
+const TECH_WORDS = [
+  "kotlin", "java", "swift", "python", "typescript", "javascript", "go", "rust",
+  "c++", "c#", "php", "ruby", "html", "css", "android", "jetpack-compose",
+  "compose", "flutter", "react", "vue", "svelte", "astro", "next.js", "node.js",
+  "pwa", "tailwind", "docker", "sqlite", "cloudflare", "graphql", "redis",
+];
+const TECH_DISPLAY = {
+  pwa: "PWA", html: "HTML", css: "CSS", "jetpack-compose": "Jetpack Compose",
+  "node.js": "Node.js", "next.js": "Next.js", sqlite: "SQLite",
+  cloudflare: "Cloudflare", graphql: "GraphQL", "c++": "C++", "c#": "C#",
+};
+function inferTechStack(p) {
+  const out = [];
+  const add = (t) => {
+    const v = String(t || "").trim();
+    if (!v || out.some((x) => x.toLowerCase() === v.toLowerCase())) return;
+    out.push(v);
+  };
+  if (p.language) add(p.language);
+  for (const topic of p.topics) {
+    const low = topic.toLowerCase();
+    if (TECH_WORDS.some((w) => low === w || low.startsWith(w) || low.endsWith(w))) {
+      add(TECH_DISPLAY[low] || topic.replace(/(^|-)([a-z])/g, (_, s, c) => s + c.toUpperCase()));
+    }
+  }
+  return out.slice(0, 6);
+}
+
+/** 生成「我的项目」页的项目卡片 JSON（src/content/projects/<id>.json） */
+function writeProjectCard(p, info) {
+  fs.mkdirSync(PROJECTS_DIR, { recursive: true });
+  const file = path.join(PROJECTS_DIR, `${p.id}.json`);
+  let existing = {};
+  if (fs.existsSync(file)) {
+    try { existing = JSON.parse(fs.readFileSync(file, "utf-8")); } catch { /* 坏文件直接重建 */ }
+  }
+  const auto = {
+    title: info.displayName,
+    description: (p.description || info.summary).slice(0, 240),
+    image: "",
+    category: inferCategory(p),
+    techStack: inferTechStack(p),
+    status: "in-progress",
+    sourceUrl: p.home,
+    ...(p.homepage ? { demoUrl: p.homepage } : {}),
+    startDate: p.createdAt ? fmtDate(p.createdAt) : info.updated,
+    featured: false,
+    tags: p.topics.slice(0, 8),
+  };
+  // 用户手动美化过的展示字段不被自动同步覆盖
+  const card = {
+    ...auto,
+    ...(existing.image ? { image: existing.image } : {}),
+    ...(existing.category ? { category: existing.category } : {}),
+    ...(existing.status ? { status: existing.status } : {}),
+    ...(typeof existing.featured === "boolean" ? { featured: existing.featured } : {}),
+    ...(existing.demoUrl ? { demoUrl: existing.demoUrl } : {}),
+  };
+  fs.writeFileSync(file, `${JSON.stringify(card, null, 2)}\n`, "utf-8");
   return file;
 }
 
@@ -292,19 +379,29 @@ async function main() {
     const prev = state[p.id];
     const same = prev && prev.headSha === info.headSha && prev.releaseTag === info.releaseTag;
     if (same && !force) {
-      console.log(`[sync-projects] ${p.repo} 无更新 (${info.headSha.slice(0, 7)})，跳过`);
+      // 首次接入「我的项目」页时，即使代码没更新也要补齐卡片
+      const cardFile = path.join(PROJECTS_DIR, `${p.id}.json`);
+      if (!fs.existsSync(cardFile) && !dryRun) {
+        const f = writeProjectCard(p, info);
+        console.log(`[sync-projects] ${p.repo} 无代码更新，补齐「我的项目」卡片 ${path.relative(ROOT, f)}`);
+        changed += 1;
+      } else {
+        console.log(`[sync-projects] ${p.repo} 无更新 (${info.headSha.slice(0, 7)})，跳过`);
+      }
       continue;
     }
     console.log(`[sync-projects] ${p.repo} ${prev ? `有更新 ${prev.headSha.slice(0, 7)} -> ${info.headSha.slice(0, 7)}` : "新项目，首次生成"} ${info.version}`);
 
     if (dryRun) {
-      console.log(`[dry-run] 标题: ${info.title}\n${info.body.slice(0, 260)}...\n---`);
+      console.log(`[dry-run] 标题: ${info.title}\n卡片分类=${inferCategory(p)} 技术栈=${inferTechStack(p).join("/")}\n${info.body.slice(0, 260)}...\n---`);
       changed += 1;
       continue;
     }
 
     const file = writeStaticPost(p, info);
     console.log(`[sync-projects] 静态站已写 ${path.relative(ROOT, file)}`);
+    const cardFile = writeProjectCard(p, info);
+    console.log(`[sync-projects] 「我的项目」卡片已写 ${path.relative(ROOT, cardFile)}`);
     const postId = await publishToBlog(p, info, prev);
     console.log(`[sync-projects] 主站已发布 postId=${postId} slug=${p.slug}`);
 
