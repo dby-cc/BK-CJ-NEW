@@ -1,17 +1,17 @@
 ---
-title: "路见 项目更新"
+title: "路见 · 出门前看一眼 项目更新"
 published: 2026-12-01
 updated: 2026-12-01
 draft: false
-description: "路见 v1.0.0：一个单文件的「出门前 30 秒」仪表盘：定位到你所在的城市，把油价、充电价、天气、路况摆在一屏里，再顺手给你一句路上的话。"
+description: "路见 · 出门前看一眼 v1.0.0：一个单文件的「出门前 30 秒」仪表盘：定位到你所在的城市，把油价、充电价、天气、路况摆在一屏里，再顺手给你一句路上的话。"
 cover: ""
 category: "项目动态"
-tags: ["路见"]
+tags: ["lujian"]
 lang: "zh-CN"
 author: "dby-cc"
 sourceLink: "https://github.com/dby-cc/lujian"
 ---
-> 本文由项目更新自动同步生成，来源：[github.com/dby-cc/lujian](https://github.com/dby-cc/lujian)。
+> 本文由项目更新自动同步生成，来源：[lujian](https://github.com/dby-cc/lujian)。
 
 ## 路见 · 出门前看一眼
 

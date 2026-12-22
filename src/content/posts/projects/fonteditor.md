@@ -1,9 +1,9 @@
 ---
-title: "FontEditor 项目更新"
+title: "字体编辑器 · FontEditor 项目更新"
 published: 2026-12-22
 updated: 2026-12-22
 draft: false
-description: "FontEditor v1.10.2：一个纯本机的 Android 字体编辑工具：导入系统字体、按字号/粗细重新烘焙轮廓、换字形，然后导出 TTF。 全部在手机上完成，没有服务器、没有 WebView、不上传任何文件。"
+description: "字体编辑器 · FontEditor v1.10.2：一个纯本机的 Android 字体编辑工具：导入系统字体、按字号/粗细重新烘焙轮廓、换字形，然后导出 TTF。 全部在手机上完成，没有服务器、没有 WebView、不上传任何文件。"
 cover: ""
 category: "项目动态"
 tags: ["FontEditor"]
@@ -11,9 +11,9 @@ lang: "zh-CN"
 author: "dby-cc"
 sourceLink: "https://github.com/dby-cc/FontEditor"
 ---
-> 本文由项目更新自动同步生成，来源：[github.com/dby-cc/FontEditor](https://github.com/dby-cc/FontEditor)。
+> 本文由项目更新自动同步生成，来源：[FontEditor](https://github.com/dby-cc/FontEditor)。
 
-## FontEditor · 字体编辑器
+## 字体编辑器 · FontEditor
 
 一个纯本机的 Android 字体编辑工具：导入系统字体、按字号/粗细重新烘焙轮廓、换字形，然后导出 TTF。 全部在手机上完成，没有服务器、没有 WebView、不上传任何文件。
 
