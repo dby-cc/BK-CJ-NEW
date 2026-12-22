@@ -1,0 +1,16 @@
+{
+  "fonteditor": {
+    "headSha": "2f26dc42a11d4c84b7cb3638b28e0871766c377c",
+    "releaseTag": "v1.10.2",
+    "version": "v1.10.2",
+    "postId": 222,
+    "updatedAt": "2026-12-22T04:46:22.115Z"
+  },
+  "lujian": {
+    "headSha": "a7c153ea4498a560a7774d2b4ceb518193ee74f0",
+    "releaseTag": "v1.0.0",
+    "version": "v1.0.0",
+    "postId": 223,
+    "updatedAt": "2026-12-22T04:46:25.697Z"
+  }
+}
