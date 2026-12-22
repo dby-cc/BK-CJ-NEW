@@ -1,29 +1,24 @@
 /**
- * 自动发现 GitHub 账号下的所有项目，把它们的更新同步成「项目动态」文章，
- * 并同步到「我的项目」展示页，发布到两个站：
- *   1) BK-CJ-NEW（Astro 静态站）：
- *      - 写 src/content/posts/projects/<id>.md（项目动态文章）
- *      - 写 src/content/projects/<id>.json（「我的项目」页的项目卡片）
- *      提交后 Cloudflare Pages 自动部署；
- *   2) dbybk-blog（Cloudflare 动态主站）：用 Admin API Key 幂等创建/更新并发布。
+ * 自动发现 GitHub 账号下的所有项目，把它们的更新同步到「我的项目」展示页：
+ *   - 只写 BK-CJ-NEW（Astro 静态站）的 src/content/projects/<id>.json
+ *   - 提交后 Cloudflare Pages 自动部署
+ *   - 不写博客文章、不进主页和文章列表、不动主站 dbybk-blog
  *
  * 项目不是写死的：每次运行都拉取账号下的仓库列表，排除站点仓库、fork、
  * 归档与空仓库后，其余全部视为项目。新建仓库会在下一次运行时自动被纳入，
  * 无需改代码。
  *
- * 每个项目只维护一篇「常青文章」，有更新就覆盖重写，不堆积新文章。
+ * 每个项目只维护一张项目卡片，有更新就覆盖重写。
  * 判断更新的依据是该仓库默认分支的最新 commit SHA（含 release 变化）。
  *
  * 用法：
  *   node scripts/sync-projects.js                # 正常同步
  *   node scripts/sync-projects.js --force        # 忽略 SHA 对比强制重写
- *   node scripts/sync-projects.js --dry-run      # 只预览，不写文件、不调主站 API
+ *   node scripts/sync-projects.js --dry-run      # 只预览，不写文件
  *
  * 环境变量：
- *   BLOG_API_KEY      dbybk-blog 的 Admin API Key（x-api-key）
  *   GITHUB_OWNER      GitHub 账号，默认 dby-cc
  *   PROJECTS_EXCLUDE  额外的排除仓库名，逗号分隔（大小写不敏感）
- *   BLOG_BASE_URL     主站地址，默认 https://dbybk.cc.cd
  *   GH_API_BASE       GitHub API 前缀，本地可走加速镜像
  */
 import fs from "node:fs";
@@ -33,7 +28,6 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const STATE_FILE = path.join(ROOT, "scripts", ".sync-projects-state.json");
-const POSTS_DIR = path.join(ROOT, "src", "content", "posts", "projects");
 const PROJECTS_DIR = path.join(ROOT, "src", "content", "projects");
 
 const args = process.argv.slice(2);
@@ -42,8 +36,6 @@ const dryRun = args.includes("--dry-run");
 
 const GH_OWNER = process.env.GITHUB_OWNER || "dby-cc";
 const GH_TOKEN = process.env.GITHUB_TOKEN || "";
-const BLOG_KEY = process.env.BLOG_API_KEY || "";
-const BLOG_BASE = (process.env.BLOG_BASE_URL || "https://dbybk.cc.cd").replace(/\/$/, "");
 const GH_API = (process.env.GH_API_BASE || "https://api.github.com").replace(/\/$/, "");
 
 // 这两个是站点本身，不是「项目」；其余公开仓库都算项目。
@@ -222,29 +214,6 @@ async function collectProject(p) {
   return { title, body, headSha, releaseTag: release?.tag_name || "", updated: fmtDate(latestCommitDate), version, summary, displayName };
 }
 
-function writeStaticPost(p, info) {
-  const frontmatter = [
-    "---",
-    `title: "${info.title.replace(/"/g, '\\"')}"`,
-    `published: ${info.updated}`,
-    `updated: ${info.updated}`,
-    "draft: false",
-    `description: "${info.summary.replace(/"/g, '\\"')}"`,
-    'cover: ""',
-    `category: "${p.category}"`,
-    `tags: ["${p.repo}"]`,
-    'lang: "zh-CN"',
-    `author: "dby-cc"`,
-    `sourceLink: "${p.home}"`,
-    "---",
-    "",
-  ].join("\n");
-  fs.mkdirSync(POSTS_DIR, { recursive: true });
-  const file = path.join(POSTS_DIR, `${p.id}.md`);
-  fs.writeFileSync(file, frontmatter + info.body + "\n", "utf-8");
-  return file;
-}
-
 /** 从语言/主题/简介推断「我的项目」页需要的分类 */
 function inferCategory(p) {
   const text = [p.repo, p.description, ...p.topics].join(" ").toLowerCase();
@@ -323,48 +292,6 @@ function writeProjectCard(p, info) {
   return file;
 }
 
-async function blogApi(method, urlPath, body) {
-  if (!BLOG_KEY) throw new Error("BLOG_API_KEY 未设置");
-  const headers = { "x-api-key": BLOG_KEY, Accept: "application/json" };
-  let payload;
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    payload = JSON.stringify(body);
-  }
-  const res = await fetch(`${BLOG_BASE}/api${urlPath}`, {
-    method,
-    headers,
-    body: payload,
-    signal: AbortSignal.timeout(45000),
-  });
-  const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch { data = text; }
-  if (!res.ok) {
-    throw new Error(`主站 API ${method} ${urlPath} -> ${res.status}: ${text.slice(0, 400)}`);
-  }
-  return data;
-}
-
-/** 幂等创建/更新主站文章并发布，返回 postId */
-async function publishToBlog(p, info, state) {
-  const data = {
-    title: info.title,
-    summary: info.summary,
-    contentMarkdown: info.body,
-  };
-  let postId = state?.postId;
-  if (postId) {
-    await blogApi("PATCH", `/admin/posts/${postId}`, { data: { ...data, slug: p.slug } });
-  } else {
-    const created = await blogApi("POST", "/admin/posts", { data });
-    postId = created.id;
-    await blogApi("PATCH", `/admin/posts/${postId}`, { data: { slug: p.slug } });
-  }
-  await blogApi("POST", `/admin/posts/${postId}/publish`, {});
-  return postId;
-}
-
 async function main() {
   const projects = await discoverProjects();
   console.log(`[sync-projects] 发现 ${projects.length} 个项目: ${projects.map((p) => p.repo).join(", ")}`);
@@ -393,23 +320,18 @@ async function main() {
     console.log(`[sync-projects] ${p.repo} ${prev ? `有更新 ${prev.headSha.slice(0, 7)} -> ${info.headSha.slice(0, 7)}` : "新项目，首次生成"} ${info.version}`);
 
     if (dryRun) {
-      console.log(`[dry-run] 标题: ${info.title}\n卡片分类=${inferCategory(p)} 技术栈=${inferTechStack(p).join("/")}\n${info.body.slice(0, 260)}...\n---`);
+      console.log(`[dry-run] 卡片分类=${inferCategory(p)} 技术栈=${inferTechStack(p).join("/")} 名称=${info.displayName}\n---`);
       changed += 1;
       continue;
     }
 
-    const file = writeStaticPost(p, info);
-    console.log(`[sync-projects] 静态站已写 ${path.relative(ROOT, file)}`);
     const cardFile = writeProjectCard(p, info);
     console.log(`[sync-projects] 「我的项目」卡片已写 ${path.relative(ROOT, cardFile)}`);
-    const postId = await publishToBlog(p, info, prev);
-    console.log(`[sync-projects] 主站已发布 postId=${postId} slug=${p.slug}`);
 
     state[p.id] = {
       headSha: info.headSha,
       releaseTag: info.releaseTag,
       version: info.version,
-      postId,
       updatedAt: new Date().toISOString(),
     };
     changed += 1;
