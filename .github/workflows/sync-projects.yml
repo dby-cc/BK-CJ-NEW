@@ -26,9 +26,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 同步项目更新到两个站
+      - name: 同步项目更新到「我的项目」页
         env:
-          BLOG_API_KEY: ${{ secrets.BLOG_API_KEY }}
           FORCE: ${{ inputs.force }}
         run: |
           if [ "$FORCE" = "true" ]; then
@@ -37,11 +36,11 @@ jobs:
             node scripts/sync-projects.js
           fi
 
-      - name: 提交并推送文章与状态
+      - name: 提交并推送项目卡片与状态
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/content/posts/projects src/content/projects scripts/.sync-projects-state.json
+          git add src/content/projects scripts/.sync-projects-state.json
           if git diff --staged --quiet; then
             echo "没有新更新，无需提交"
           else
