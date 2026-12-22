@@ -69,10 +69,9 @@ async function ghReadme(urlPath) {
 
 /** 自动发现账号下所有符合「项目」条件的仓库 */
 async function discoverProjects() {
-  // 匿名读公开仓库即可，避免 Actions 的 GITHUB_TOKEN 作用域问题
+  // 有 token 时用 token（额度高，避免 Actions 共享出口 IP 匿名限流）；本地可匿名
   const repos = await ghJson(
     `/users/${GH_OWNER}/repos?per_page=100&sort=updated&type=owner`,
-    { anonymous: true },
   );
   if (!Array.isArray(repos)) throw new Error("无法获取仓库列表");
 
