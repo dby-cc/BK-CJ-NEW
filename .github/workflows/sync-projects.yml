@@ -1,10 +1,15 @@
 name: 同步我的项目更新
 
-# 每 3 小时检查一次 FontEditor / 路见 的 GitHub 更新，有更新就重写文章并部署；支持手动触发
+# 每 3 小时检查一次账号下所有 GitHub 项目的更新，有更新就重写文章并部署；支持手动触发
 on:
   schedule:
     - cron: "0 */3 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "忽略版本对比，强制重写所有项目文章"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,7 +29,13 @@ jobs:
       - name: 同步项目更新到两个站
         env:
           BLOG_API_KEY: ${{ secrets.BLOG_API_KEY }}
-        run: node scripts/sync-projects.js
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then
+            node scripts/sync-projects.js --force
+          else
+            node scripts/sync-projects.js
+          fi
 
       - name: 提交并推送文章与状态
         run: |
