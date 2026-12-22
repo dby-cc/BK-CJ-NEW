@@ -1,0 +1,22 @@
+{
+  "title": "路见 · 出门前看一眼",
+  "description": "路见 · 出门前看一眼：定位所在城市，一屏看油价、充电价、天气与路况，单文件纯前端",
+  "image": "",
+  "category": "website",
+  "techStack": [
+    "HTML",
+    "PWA"
+  ],
+  "status": "in-progress",
+  "sourceUrl": "https://github.com/dby-cc/lujian",
+  "startDate": "2026-11-30",
+  "featured": false,
+  "tags": [
+    "china",
+    "dashboard",
+    "fuel-price",
+    "pwa",
+    "single-file",
+    "weather"
+  ]
+}

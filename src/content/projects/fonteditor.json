@@ -1,0 +1,23 @@
+{
+  "title": "字体编辑器 · FontEditor",
+  "description": "纯本机的 Android 字体编辑器：导入 ttf/otf/ttc/mtz，按字号粗细重烘焙轮廓、替换字形，导出 TTF",
+  "image": "",
+  "category": "software",
+  "techStack": [
+    "Kotlin",
+    "Android",
+    "Jetpack Compose"
+  ],
+  "status": "in-progress",
+  "sourceUrl": "https://github.com/dby-cc/FontEditor",
+  "startDate": "2026-11-30",
+  "featured": false,
+  "tags": [
+    "android",
+    "font",
+    "font-editor",
+    "jetpack-compose",
+    "kotlin",
+    "ttf"
+  ]
+}
